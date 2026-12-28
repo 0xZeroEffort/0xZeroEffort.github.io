@@ -6,7 +6,7 @@
 <title>0xZero — Writeups, Detection Rules, Threat Hunts, Commands</title>
 <style>
   :root {
-    /* N0xshell-style dark grey-blue base */
+    /* Dark grey-blue base */
     --bg: #0d1015;
     --bg-2: #12161c;
     --bg-3: #171c24;
@@ -23,13 +23,6 @@
     --accent-dim: #994000;
     --accent-soft: rgba(204, 85, 0, 0.13);
     --accent-line: rgba(204, 85, 0, 0.45);
-
-    /* Semantic colors used sparingly */
-    --red: #e5534b;
-    --blue: #4d9cff;
-    --purple: #a371f7;
-    --green: #3fb950;
-    --yellow: #d29922;
 
     --pill: #1b212a;
     --code: #0a0d11;
@@ -108,12 +101,12 @@
     border-radius: 6px; padding: 0.25rem 0.55rem; cursor: pointer; font-size: 0.95rem;
   }
 
-  /* ---------- Main container (N0xshell centered, no sidebar) ---------- */
+  /* ---------- Main container ---------- */
   .main-wrap {
     max-width: 1060px; margin: 0 auto; padding: 0 1.5rem 4rem;
   }
 
-  /* ---------- Hero (N0xshell home) ---------- */
+  /* ---------- Hero ---------- */
   .hero {
     padding: 3rem 0 2.2rem;
     border-bottom: 1px solid var(--border);
@@ -121,7 +114,7 @@
   }
   .hero h1 { font-size: 2.5rem; margin: 0 0 0.8rem; letter-spacing: -0.03em; }
   .hero-desc {
-    color: var(--muted); font-size: 1rem; max-width: 560px; margin: 0 0 1.6rem; line-height: 1.65;
+    color: var(--muted); font-size: 1rem; max-width: 590px; margin: 0 0 1.6rem; line-height: 1.65;
   }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 2rem; }
   .btn {
@@ -149,7 +142,7 @@
     font-size: 0.72rem; color: var(--muted-2); font-weight: 600; letter-spacing: 0.02em;
   }
 
-  /* ---------- Writeups section (N0xshell style) ---------- */
+  /* ---------- Writeups section ---------- */
   .section-title {
     font-size: 1.55rem; font-weight: 700; margin: 2.2rem 0 1.1rem;
   }
@@ -203,6 +196,7 @@
   .wr-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 0.15rem; }
   .wr-meta { font-size: 0.73rem; color: var(--muted-2); font-family: var(--mono); }
   .wr-meta .diff { color: var(--accent-2); }
+  .wr-meta .sep { color: var(--muted-2); margin: 0 0.35rem; }
   .wr-date {
     font-size: 0.76rem; color: var(--muted-2); white-space: nowrap;
     font-family: var(--mono);
@@ -288,7 +282,7 @@
   th { color: var(--muted-2); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
   tr:hover td { background: var(--bg-2); }
 
-  /* ---------- Empty placeholders for other sections ---------- */
+  /* ---------- Empty placeholders ---------- */
   .placeholder-box {
     border: 1px dashed var(--border-2); border-radius: 9px;
     padding: 2rem 1.5rem; text-align: center; color: var(--muted-2);
@@ -296,7 +290,7 @@
   }
   .placeholder-box strong { display: block; color: var(--text); font-size: 0.96rem; margin-bottom: 0.3rem; }
 
-  /* ---------- About page (N0xshell style) ---------- */
+  /* ---------- About page (N0xshell style, cleaned up) ---------- */
   .about-layout {
     display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 2.2rem;
     padding-top: 2rem;
@@ -314,39 +308,42 @@
     font-family: var(--mono); font-weight: 800; font-size: 1.15rem;
     color: var(--accent-2);
   }
-  .profile-name { font-weight: 700; font-size: 1rem; margin-bottom: 1rem; }
+  .profile-name { font-weight: 700; font-size: 1rem; margin-bottom: 1.1rem; }
 
-  .timeline { text-align: left; margin: 0.8rem 0 1.1rem; position: relative; }
+  /* Cleaner N0xshell-style timeline with muted dots and a highlighted active item */
+  .timeline { text-align: left; margin: 0.6rem 0 1rem; position: relative; }
   .tl-item {
-    position: relative; padding-left: 1.25rem; margin-bottom: 0.85rem;
+    position: relative; padding-left: 1.15rem; margin-bottom: 0.75rem;
   }
   .tl-item::before {
-    content: ""; position: absolute; left: 3px; top: 6px;
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--border-2);
+    content: ""; position: absolute; left: 1px; top: 6px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: transparent; border: 1px solid var(--muted-2);
   }
-  .tl-item.active::before { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .tl-item::after {
-    content: ""; position: absolute; left: 6px; top: 14px; bottom: -12px;
+    content: ""; position: absolute; left: 3.5px; top: 14px; bottom: -12px;
     width: 1px; background: var(--border);
   }
   .tl-item:last-child::after { display: none; }
+  .tl-item.active::before {
+    background: var(--accent); border-color: var(--accent);
+  }
   .tl-label {
-    font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase;
+    font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--muted-2); font-weight: 700;
   }
-  .tl-value { font-size: 0.8rem; color: var(--text); font-weight: 600; }
+  .tl-value { font-size: 0.79rem; color: var(--text); font-weight: 600; line-height: 1.35; }
   .tl-item.active .tl-value { color: var(--accent-2); }
 
   .profile-links {
-    display: flex; justify-content: center; gap: 0.45rem; padding-top: 0.9rem;
+    display: flex; justify-content: center; gap: 0.45rem; padding-top: 0.8rem;
     border-top: 1px solid var(--border);
   }
   .profile-links a {
-    width: 34px; height: 34px; border-radius: 7px;
+    width: 32px; height: 32px; border-radius: 6px;
     border: 1px solid var(--border); background: var(--bg-3);
     display: flex; align-items: center; justify-content: center;
-    color: var(--muted); font-size: 0.9rem;
+    color: var(--muted); font-size: 0.82rem;
     transition: all .15s;
   }
   .profile-links a:hover { border-color: var(--accent-line); color: var(--accent-2); text-decoration: none; }
@@ -384,7 +381,7 @@
     color: var(--muted-2); font-weight: 700; margin: 1.2rem 0 0.45rem;
   }
   .cert-row {
-    display: grid; grid-template-columns: 90px minmax(0, 1fr) auto;
+    display: grid; grid-template-columns: 100px minmax(0, 1fr) auto;
     gap: 1rem; padding: 0.6rem 1rem;
     border-bottom: 1px solid var(--border);
     font-size: 0.86rem; align-items: center;
@@ -397,7 +394,7 @@
   /* ---------- Responsive ---------- */
   @media (max-width: 900px) {
     .about-layout { grid-template-columns: minmax(0, 1fr); }
-    .profile-card { position: static; max-width: 300px; margin: 0 auto; }
+    .profile-card { position: static; max-width: 320px; margin: 0 auto; }
   }
   @media (max-width: 820px) {
     .menu-btn { display: inline-block; }
@@ -435,36 +432,32 @@
    Threat Intelligence, About
    ============================================================ */
 
-/* ---------- About profile data (edit with your CV details) ---------- */
+/* ---------- About profile data ---------- */
 const ABOUT_PROFILE = {
   name: "0xZero",
-  role: "Current Role",
-  currentRole: "System / Network Admin",
-  workingToward: "Purple Team / Detection Engineer",
-  longTermGoal: "Red Teamer",
+  currentRole: "Lead SOC Analyst",
+  workingToward: "Incident Response Tech Lead Associate",
+  longTermGoal: "Principal IR Engineer (Director)",
   intro: [
-    "Sysadmin working toward a career spanning offensive security and detection engineering. This site publishes writeups of lab machines, detection rules and threat hunts, a searchable command reference, and threat intelligence notes.",
-    "Active Directory and Windows internals are where I enjoy working most. Understanding how a domain is meant to be configured, where it tends to drift, and what normal activity looks like makes misconfigurations easier to spot and footprints easier to keep small.",
-    "The goal is to pair every offensive technique with a detection rule and a response path — break it, detect it, fix it."
+    "Lead SOC Analyst with a day-to-day focus on detection, triage and incident response. This site is where I publish lab writeups, detection rules and threat hunts, a commands reference, and threat intelligence notes.",
+    "My background is blue-team heavy, but I like understanding the offensive side of the same problem — how a technique works, what telemetry it leaves behind, and how to turn that into a reliable detection. It keeps the blue-team work grounded and makes the red-team concepts easier to translate into coverage.",
+    "Long term I am working toward leading incident response at a technical level, with a growing focus on cloud forensics and red teaming to round out the operational side."
   ],
-  education: "Add your education details from your CV here.",
   background: [
-    ["Infrastructure", "Windows and Linux in production, with Active Directory at the centre."],
-    ["Monitoring", "SIEM, EDR, and log pipeline experience."],
-    ["Virtualization", "VMware / Proxmox / cloud lab environments."],
-    ["Home lab", "Self-hosted lab used for writeups, detection testing, and threat intel collection."]
+    ["Current focus", "SOC operations, detection engineering, threat hunting and incident response."],
+    ["Adjacent skills", "Cloud security, identity, Windows/AD internals, and offensive tooling."],
+    ["Home lab", "Used for writeups, detection testing and hands-on blue-team experiments."]
   ],
   workingOn: [
-    ["Certs", "Add your current certification goals from your CV."],
-    ["Writeups", "More lab machines and detection rules."]
+    ["Next cert", "Not planned yet — focusing on cloud forensics and red teaming fundamentals."],
+    ["Content", "More lab writeups, detection rules and threat hunts."]
   ],
   trackRecord: [
-    ["0", "HTB machines"],
-    ["0", "Ronin66 machines"],
-    ["3", "HackSmarter machines"],
-    ["0", "Detection rules"],
-    ["3", "IR playbooks"],
-    ["0", "Commands"]
+    ["3", "Writeups"],
+    ["0", "Detection Rules"],
+    ["0", "Threat Hunts"],
+    ["0", "Commands"],
+    ["3", "HackSmarter machines"]
   ],
   certs: {
     offensive: [
@@ -480,8 +473,12 @@ const ABOUT_PROFILE = {
   footerNote: "Writing since 2026. Latest writeup: 26 Jun 2026."
 };
 
-/* ---------- Projects ---------- */
+/* ---------- Projects / empty sections ---------- */
 const PROJECTS = [];
+const DETECTIONS = [];
+const THREAT_HUNTS = [];
+const COMMANDS = [];
+const THREAT_INTEL = [];
 
 /* ---------- Writeups ---------- */
 const WRITEUPS = [
@@ -757,15 +754,7 @@ reg save hklm\\system C:\\Users\\h.grangon\\Desktop\\system</code></pre>
   }
 ];
 
-/* ---------- Empty sections for future content ---------- */
-const DETECTIONS = [];
-const THREAT_HUNTS = [];
-const COMMANDS = [];
-const THREAT_INTEL = [];
-
 /* ---------- Routing ---------- */
-let searchQuery = "";
-
 function parseRoute() {
   const hash = location.hash.replace(/^#/, "");
   const [a, b] = hash.split("/");
@@ -789,7 +778,7 @@ function renderTopNav(route) {
   ).join("");
 }
 
-/* ---------- Home view (N0xshell style) ---------- */
+/* ---------- Home view ---------- */
 function viewHome() {
   const featured = WRITEUPS[0];
   const rest = WRITEUPS.slice(1);
@@ -809,7 +798,7 @@ function viewHome() {
   return `
     <div class="hero">
       <h1>0xZero</h1>
-      <p class="hero-desc">Sysadmin working toward a seasoned pentester. This blog covers lab writeups, detection rules and threat hunts, a searchable commands reference, and threat intelligence from my own lab.</p>
+      <p class="hero-desc">Lead SOC Analyst focused on detection, threat hunting and incident response. This site publishes lab writeups, detection rules and hunts, a commands reference, and threat intelligence notes.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#writeups">Browse writeups →</a>
         <a class="btn btn-ghost" href="#commands">Commands Reference</a>
@@ -906,7 +895,7 @@ function viewThreatIntel() {
   `;
 }
 
-/* ---------- About view (N0xshell style) ---------- */
+/* ---------- About view ---------- */
 function viewAbout() {
   const p = ABOUT_PROFILE;
 
@@ -972,9 +961,6 @@ function viewAbout() {
 
       <div class="about-content">
         ${p.intro.map(par => `<p>${esc(par)}</p>`).join("")}
-
-        <h2>Education</h2>
-        <p>${esc(p.education)}</p>
 
         <h2>Background</h2>
         <div class="about-table">${bgRows}</div>

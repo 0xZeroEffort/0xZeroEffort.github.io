@@ -391,7 +391,6 @@
   .cert-name { color: var(--text); font-weight: 500; }
   .cert-issuer { color: var(--muted-2); font-size: 0.78rem; }
   .cert-year { color: var(--muted-2); font-family: var(--mono); font-size: 0.76rem; text-align: right; white-space: nowrap; }
-  .cert-year.expired { color: #b45309; }
 
   /* ---------- Responsive ---------- */
   @media (max-width: 900px) {
@@ -455,7 +454,7 @@ const ABOUT_PROFILE = {
     ["Content", "More lab writeups, detection rules and threat hunts."]
   ],
   trackRecord: [
-    ["3", "Writeups"],
+    ["4", "Writeups"],
     ["0", "Detection Rules"],
     ["0", "Threat Hunts"],
     ["0", "Commands"],
@@ -465,34 +464,34 @@ const ABOUT_PROFILE = {
     {
       group: "Security Operations & Incident Response",
       items: [
-        { code: "PSAA", name: "Practical SOC Analyst Professional", issuer: "TCM Security", year: "Nov 2026" },
-        { code: "SC-200", name: "Security Operations Analyst Associate", issuer: "Microsoft", year: "Feb 2026 – Feb 2027" },
-        { code: "CSAP", name: "Security Analytics Professional", issuer: "CompTIA", year: "Apr 2026" },
-        { code: "CySA+", name: "Cybersecurity Analyst (CySA+)", issuer: "CompTIA", year: "Mar 2026 – Mar 2029" },
-        { code: "SIREN", name: "IR Engineer — SIREN", issuer: "SentinelOne", year: "Apr 2025 – Apr 2026", expired: true },
-        { code: "SAL1", name: "Security Analyst (SAL1) Certificate", issuer: "TryHackMe", year: "Jun 2025 – Jun 2028" },
-        { code: "SC-300", name: "Identity and Access Administrator Associate", issuer: "Microsoft", year: "Oct 2024 – Oct 2026", expired: true }
+        { code: "PSAA", name: "Practical SOC Analyst Professional", issuer: "TCM Security", year: "2026" },
+        { code: "SC-200", name: "Security Operations Analyst Associate", issuer: "Microsoft", year: "2026" },
+        { code: "CSAP", name: "Security Analytics Professional", issuer: "CompTIA", year: "2026" },
+        { code: "CySA+", name: "Cybersecurity Analyst (CySA+)", issuer: "CompTIA", year: "2026" },
+        { code: "SIREN", name: "IR Engineer — SIREN", issuer: "SentinelOne", year: "2025" },
+        { code: "SAL1", name: "Security Analyst (SAL1) Certificate", issuer: "TryHackMe", year: "2025" },
+        { code: "SC-300", name: "Identity and Access Administrator Associate", issuer: "Microsoft", year: "2024" }
       ]
     },
     {
       group: "Offensive Security & Cloud",
       items: [
-        { code: "PNPT", name: "Practical Network Penetration Tester", issuer: "TCM Security", year: "Aug 2026" },
-        { code: "AWS", name: "Attacking and Defending AWS", issuer: "TryHackMe", year: "Jun 2025" }
+        { code: "PNPT", name: "Practical Network Penetration Tester", issuer: "TCM Security", year: "2026" },
+        { code: "AWS", name: "Attacking and Defending AWS", issuer: "TryHackMe", year: "2025" }
       ]
     },
     {
       group: "Foundational & Core",
       items: [
-        { code: "SC-900", name: "Security, Compliance & Identity Fundamentals", issuer: "Microsoft", year: "Aug 2024" },
-        { code: "Network+", name: "CompTIA Network+", issuer: "CompTIA", year: "Jun 2024 – Jun 2027" },
-        { code: "Security+", name: "CompTIA Security+ ce", issuer: "CompTIA", year: "Feb 2024" },
-        { code: "Google", name: "Google Cybersecurity Certificate", issuer: "Google", year: "Nov 2023" },
-        { code: "TCM", name: "Windows Forensics, Linux 101, Programming Basics", issuer: "TCM Security", year: "Jan 2025" }
+        { code: "SC-900", name: "Security, Compliance & Identity Fundamentals", issuer: "Microsoft", year: "2024" },
+        { code: "Network+", name: "CompTIA Network+", issuer: "CompTIA", year: "2024" },
+        { code: "Security+", name: "CompTIA Security+ ce", issuer: "CompTIA", year: "2024" },
+        { code: "Google", name: "Google Cybersecurity Certificate", issuer: "Google", year: "2023" },
+        { code: "TCM", name: "Windows Forensics, Linux 101, Programming Basics", issuer: "TCM Security", year: "2025" }
       ]
     }
   ],
-  footerNote: "Writing since 2026. Latest writeup: 26 Jun 2026."
+  footerNote: "Writing since 2026. Latest writeup: 28 Jun 2026."
 };
 
 /* ---------- Projects / empty sections ---------- */
@@ -504,6 +503,92 @@ const THREAT_INTEL = [];
 
 /* ---------- Writeups ---------- */
 const WRITEUPS = [
+  {
+    id: "s3credentialshunt",
+    title: "S3CredentialsHunt Lab",
+    date: "2026-06-28",
+    platform: "CyberDefenders",
+    difficulty: "Medium",
+    author: "0xZero",
+    summary: "Analyze AWS CloudTrail logs with jq to reconstruct attacker TTPs, identify privilege escalation, and detect persistence mechanisms within a compromised cloud environment.",
+    tags: ["Cloud Forensics", "AWS", "CloudTrail", "jq", "Persistence", "Privilege Escalation", "Defense Impairment", "Collection"],
+    link: { title: "CyberDefenders: S3CredentialsHunt Lab", url: "https://cyberdefenders.org/" },
+    body: `
+      <h2>Overview</h2>
+      <p><strong>Category:</strong> Cloud Forensics · <strong>Difficulty:</strong> Medium</p>
+      <p>This lab provides an AWS CloudTrail export from account <code>141573590337</code> spanning <code>2023-08-18 03:31:47Z</code> onward. The objective is to use <code>jq</code> and standard Linux command-line tooling to reconstruct the attacker's actions, map the MITRE ATT&amp;CK tactics (<em>Persistence</em>, <em>Privilege Escalation</em>, <em>Defense Impairment</em>, <em>Collection</em>), and understand how IAM/STS sessions interact in a multi-identity environment.</p>
+
+      <h2>Recon & Initial Triage</h2>
+      <p>Start by understanding the shape of the CloudTrail export and pulling the unique event names, source IPs, and identities. Using <code>jq</code> keeps the analysis reproducible and scriptable:</p>
+      <div class="code-wrap">
+        <pre><code class="language-bash"># Count total events
+jq -s 'length' cloudtrail.json
+
+# Top event names
+jq -r '.[].eventName' cloudtrail.json | sort | uniq -c | sort -rn
+
+# All unique source IPs
+jq -r '.[].sourceIPAddress' cloudtrail.json | sort | uniq -c | sort -rn
+
+# Map identities to STS access keys
+jq -r '.[] | [.userIdentity.type, .userIdentity.arn, .userIdentity.accessKeyId, .sourceIPAddress] | @tsv' cloudtrail.json | sort -u</code></pre>
+      </div>
+      <p>Immediately two external IPs stand out: <code>76.19.205.142</code> (performing initial trail/bucket setup as <code>arn:aws:iam::141573590337:root</code> via assumed-role sessions) and <code>71.230.47.96</code> (later <code>73.152.61.248</code>), which authenticates as multiple IAM users including <code>cloudops_ryan</code>, <code>business_analyst_peter</code>, <code>dev_alex</code>, <code>admin_john</code>, <code>cloud_admin_susan</code>, and others.</p>
+
+      <h2>Defense Impairment & Persistence</h2>
+      <p>At <code>03:31:47Z</code>, the <code>root</code> identity from <code>76.19.205.142</code> performs a rapid burst of CloudTrail management actions:</p>
+      <div class="code-wrap">
+        <pre><code class="language-bash">jq -r 'select(.eventName | IN("CreateBucket","CreateTrail","PutEventSelectors","PutInsightSelectors","StartLogging","PutBucketPublicAccessBlock","PutBucketPolicy")) | [.eventTime, .eventName, .userIdentity.arn, .sourceIPAddress, .requestParameters] | @tsv' cloudtrail.json</code></pre>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time (UTC)</th><th>Event</th><th>Target</th><th>Significance</th></tr></thead>
+          <tbody>
+            <tr><td>03:31:47Z</td><td><code>CreateBucket</code></td><td><code>aws-cloudtrail-logs-141573590337-76fe0cff</code></td><td>New log bucket created to receive trail data.</td></tr>
+            <tr><td>03:31:47Z</td><td><code>CreateTrail</code> + <code>StartLogging</code></td><td><code>cloudtrail</code></td><td>New trail configured and started under attacker control.</td></tr>
+            <tr><td>03:31:47Z</td><td><code>PutEventSelectors</code></td><td>—</td><td>Controls which management events are recorded; can be scoped to hide noisy/detection-relevant actions.</td></tr>
+            <tr><td>03:31:47Z</td><td><code>PutInsightSelectors</code></td><td>—</td><td>Modifies CloudTrail Insights; relevant to <em>Defense Impairment (T1562.008)</em>.</td></tr>
+            <tr><td>03:31:47Z</td><td><code>PutBucketPublicAccessBlock</code></td><td>Log bucket</td><td>Configured to prevent public exposure while maintaining attacker control of log flow.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>This sequence is a classic <strong>Defense Impairment / Persistence</strong> chain: creating a trail and bucket under the attacker's control, then adjusting event/insight selectors so that subsequent activity may not be logged—or is logged to a bucket they own.</p>
+
+      <h2>Privilege Escalation & Collection</h2>
+      <p>From <code>03:33:52Z</code> onward, activity shifts to <code>71.230.47.96</code> and <code>73.152.61.248</code>, where an assumed-role root session (<code>ASIASB5TRRVASZIRD7IC</code>) repeatedly calls S3 console APIs—<code>ListObjects</code>, <code>HeadBucket</code>, <code>GetBucketAcl</code>, <code>GetBucketPolicyStatus</code>, <code>GetBucketPublicAccessBlock</code>—against both the new trail bucket and <code>shared-docs-repository</code> in <code>me-central-1</code>:</p>
+      <div class="code-wrap">
+        <pre><code class="language-bash">jq -r 'select(.eventSource == "s3.amazonaws.com") | [.eventTime, .eventName, .userIdentity.arn, .sourceIPAddress, .requestParameters.bucketName] | @tsv' cloudtrail.json | head -40</code></pre>
+      </div>
+      <p>Meanwhile, a large set of named IAM users (<code>dev_alex</code>, <code>cloudops_ryan</code>, <code>admin_john</code>, etc.) make CLI calls from the same IP range—many returning <code>AccessDenied</code> / <code>Client.UnauthorizedOperation</code>. This indicates credential reuse or an automated sweep across compromised IAM user keys to enumerate permissions and identify privilege-escalation paths, then using an assumed-role/root session for <strong>Collection</strong> of S3 bucket metadata and objects.</p>
+
+      <h2>MITRE ATT&amp;CK Mapping</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tactic</th><th>Observed Activity</th></tr></thead>
+          <tbody>
+            <tr><td>Persistence</td><td><code>CreateTrail</code>, <code>StartLogging</code>; trail maintained in attacker-created bucket.</td></tr>
+            <tr><td>Privilege Escalation</td><td>Assume-role / root session used from <code>71.230.47.96</code> &amp; <code>73.152.61.248</code>; enumeration of IAM user permissions.</td></tr>
+            <tr><td>Defense Impairment</td><td><code>PutEventSelectors</code>, <code>PutInsightSelectors</code>, bucket access-block modification.</td></tr>
+            <tr><td>Collection</td><td>S3 <code>ListObjects</code>, <code>GetBucketAcl</code>, <code>GetBucketPolicyStatus</code>, <code>HeadBucket</code> against trail and <code>shared-docs-repository</code> buckets.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Detection Opportunities</h2>
+      <div class="callout">
+        <strong>Blue Team notes</strong>
+        <p>Alert on <code>CreateTrail</code> / <code>PutEventSelectors</code> / <code>PutInsightSelectors</code> from non-CloudTrail service identities; monitor outbound S3 console user agents (<code>S3Console/0.4</code>) from unexpected external IPs; flag multi-user IAM CLI sweeps returning <code>AccessDenied</code>.</p>
+      </div>
+
+      <h2>Remediation</h2>
+      <ul>
+        <li>Enforce SCPs and IAM guardrails so only a dedicated CloudTrail service role can call <code>CreateTrail</code> / <code>PutEventSelectors</code> / <code>PutInsightSelectors</code>.</li>
+        <li>Enable CloudTrail log file integrity validation and ship logs to a separate, immutable, cross-account bucket.</li>
+        <li>Rotate all IAM user access keys observed from external IPs and enable MFA.</li>
+        <li>Use AWS Config / GuardDuty rules to alert on trail modification and S3 bucket policy changes.</li>
+      </ul>
+    `
+  },
   {
     id: "anomaly",
     title: "Anomaly: Jenkins to Domain Admin via ESC1",
@@ -810,7 +895,7 @@ function viewHome() {
       <div class="wr-icon">${esc(w.title.charAt(0))}</div>
       <div class="wr-main">
         <div class="wr-title">${esc(w.title)}</div>
-        <div class="wr-meta">${esc(w.platform)} <span class="sep">·</span> <span class="diff">${esc(w.difficulty)}</span> <span class="sep">·</span> Windows</div>
+        <div class="wr-meta">${esc(w.platform)} <span class="sep">·</span> <span class="diff">${esc(w.difficulty)}</span></div>
       </div>
       <div class="wr-date">${esc(w.date)}</div>
       <div class="wr-chev">›</div>
@@ -839,7 +924,7 @@ function viewHome() {
       <a class="featured-card" href="#writeup/${esc(featured.id)}">
         <div class="fc-icon">${esc(featured.title.charAt(0))}</div>
         <div>
-          <div class="fc-meta">${esc(featured.platform)} <span class="sep">·</span> <span class="diff">${esc(featured.difficulty)}</span> <span class="sep">·</span> Windows</div>
+          <div class="fc-meta">${esc(featured.platform)} <span class="sep">·</span> <span class="diff">${esc(featured.difficulty)}</span></div>
           <h3>${esc(featured.title)}</h3>
           <p>${esc(featured.summary)}</p>
         </div>
@@ -868,7 +953,7 @@ function viewWriteups() {
 
   return `
     <h1>Writeups</h1>
-    <p class="subtitle">Offensive security write-ups: CTF machines, Active Directory labs, and red team engagements.</p>
+    <p class="subtitle">Offensive security and cloud forensics write-ups: CTF machines, Active Directory labs, and cloud investigations.</p>
     <div class="writeup-list" style="margin-top:1.4rem">${rows || `<div class="placeholder-box"><strong>No writeups yet</strong>Add an entry to WRITEUPS to get started.</div>`}</div>
   `;
 }
@@ -961,7 +1046,7 @@ function viewAbout() {
           <div class="cert-name">${esc(c.name)}</div>
           <div class="cert-issuer">${esc(c.issuer)}</div>
         </div>
-        <div class="cert-year ${c.expired ? "expired" : ""}">${esc(c.year)}${c.expired ? " (expired)" : ""}</div>
+        <div class="cert-year">${esc(c.year)}</div>
       </div>
     `).join("");
     return `

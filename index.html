@@ -547,8 +547,8 @@ const DETECTIONS = [
     id: "det-azcopy-sas",
     title: "AzCopy upload to external Azure Blob storage via SAS URL",
     date: "2026-06-29",
-    platform: "Microsoft Sentinel (KQL)",
-    severity: "Medium",
+    platform: "KQL",
+    severity: "High",
     summary: "Fires when azcopy.exe is started with a copy command whose source is a local path or UNC share and whose destination is an Azure Blob URL carrying a SAS signature. Downloads from blob storage and S-RM incident-response storage accounts are excluded.",
     tags: ["Azure", "AzCopy", "KQL", "Exfiltration", "T1567.002", "SAS"],
     body: `

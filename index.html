@@ -290,7 +290,7 @@
   }
   .placeholder-box strong { display: block; color: var(--text); font-size: 0.96rem; margin-bottom: 0.3rem; }
 
-  /* ---------- About page (N0xshell style, cleaned up) ---------- */
+  /* ---------- About page ---------- */
   .about-layout {
     display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 2.2rem;
     padding-top: 2rem;
@@ -310,7 +310,6 @@
   }
   .profile-name { font-weight: 700; font-size: 1rem; margin-bottom: 1.1rem; }
 
-  /* Cleaner N0xshell-style timeline with muted dots and a highlighted active item */
   .timeline { text-align: left; margin: 0.6rem 0 1rem; position: relative; }
   .tl-item {
     position: relative; padding-left: 1.15rem; margin-bottom: 0.75rem;
@@ -378,18 +377,21 @@
 
   .cert-group-label {
     font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em;
-    color: var(--muted-2); font-weight: 700; margin: 1.2rem 0 0.45rem;
+    color: var(--muted-2); font-weight: 700; margin: 1.4rem 0 0.45rem;
   }
   .cert-row {
-    display: grid; grid-template-columns: 100px minmax(0, 1fr) auto;
-    gap: 1rem; padding: 0.6rem 1rem;
+    display: grid; grid-template-columns: 125px minmax(0, 1fr) auto;
+    gap: 1rem; padding: 0.65rem 1rem;
     border-bottom: 1px solid var(--border);
     font-size: 0.86rem; align-items: center;
   }
   .cert-row:last-child { border-bottom: 0; }
-  .cert-code { font-weight: 700; color: var(--text); font-family: var(--mono); font-size: 0.82rem; }
-  .cert-name { color: var(--muted); }
-  .cert-year { color: var(--muted-2); font-family: var(--mono); font-size: 0.78rem; }
+  .cert-code { font-weight: 700; color: var(--text); font-family: var(--mono); font-size: 0.8rem; }
+  .cert-name-wrap { min-width: 0; }
+  .cert-name { color: var(--text); font-weight: 500; }
+  .cert-issuer { color: var(--muted-2); font-size: 0.78rem; }
+  .cert-year { color: var(--muted-2); font-family: var(--mono); font-size: 0.76rem; text-align: right; white-space: nowrap; }
+  .cert-year.expired { color: #b45309; }
 
   /* ---------- Responsive ---------- */
   @media (max-width: 900px) {
@@ -459,17 +461,37 @@ const ABOUT_PROFILE = {
     ["0", "Commands"],
     ["3", "HackSmarter machines"]
   ],
-  certs: {
-    offensive: [
-      { code: "CRTO", name: "Certified Red Team Operator", year: "renewing" },
-      { code: "CPTS", name: "Certified Penetration Testing Specialist", year: "2025" },
-      { code: "CWES", name: "Certified Web Exploitation Specialist", year: "2023" }
-    ],
-    infrastructure: [
-      { code: "ZCPv7", name: "Zabbix Certified Professional v7", year: "2026" },
-      { code: "ZCSv7", name: "Zabbix Certified Specialist v7", year: "2025" }
-    ]
-  },
+  certs: [
+    {
+      group: "Security Operations & Incident Response",
+      items: [
+        { code: "PSAA", name: "Practical SOC Analyst Professional", issuer: "TCM Security", year: "Nov 2026" },
+        { code: "SC-200", name: "Security Operations Analyst Associate", issuer: "Microsoft", year: "Feb 2026 – Feb 2027" },
+        { code: "CSAP", name: "Security Analytics Professional", issuer: "CompTIA", year: "Apr 2026" },
+        { code: "CySA+", name: "Cybersecurity Analyst (CySA+)", issuer: "CompTIA", year: "Mar 2026 – Mar 2029" },
+        { code: "SIREN", name: "IR Engineer — SIREN", issuer: "SentinelOne", year: "Apr 2025 – Apr 2026", expired: true },
+        { code: "SAL1", name: "Security Analyst (SAL1) Certificate", issuer: "TryHackMe", year: "Jun 2025 – Jun 2028" },
+        { code: "SC-300", name: "Identity and Access Administrator Associate", issuer: "Microsoft", year: "Oct 2024 – Oct 2026", expired: true }
+      ]
+    },
+    {
+      group: "Offensive Security & Cloud",
+      items: [
+        { code: "PNPT", name: "Practical Network Penetration Tester", issuer: "TCM Security", year: "Aug 2026" },
+        { code: "AWS", name: "Attacking and Defending AWS", issuer: "TryHackMe", year: "Jun 2025" }
+      ]
+    },
+    {
+      group: "Foundational & Core",
+      items: [
+        { code: "SC-900", name: "Security, Compliance & Identity Fundamentals", issuer: "Microsoft", year: "Aug 2024" },
+        { code: "Network+", name: "CompTIA Network+", issuer: "CompTIA", year: "Jun 2024 – Jun 2027" },
+        { code: "Security+", name: "CompTIA Security+ ce", issuer: "CompTIA", year: "Feb 2024" },
+        { code: "Google", name: "Google Cybersecurity Certificate", issuer: "Google", year: "Nov 2023" },
+        { code: "TCM", name: "Windows Forensics, Linux 101, Programming Basics", issuer: "TCM Security", year: "Jan 2025" }
+      ]
+    }
+  ],
   footerNote: "Writing since 2026. Latest writeup: 26 Jun 2026."
 };
 
@@ -931,21 +953,22 @@ function viewAbout() {
     </div>
   `).join("");
 
-  const offCerts = p.certs.offensive.map(c => `
-    <div class="cert-row">
-      <div class="cert-code">${esc(c.code)}</div>
-      <div class="cert-name">${esc(c.name)}</div>
-      <div class="cert-year">${esc(c.year)}</div>
-    </div>
-  `).join("");
-
-  const infraCerts = p.certs.infrastructure.map(c => `
-    <div class="cert-row">
-      <div class="cert-code">${esc(c.code)}</div>
-      <div class="cert-name">${esc(c.name)}</div>
-      <div class="cert-year">${esc(c.year)}</div>
-    </div>
-  `).join("");
+  const certSections = p.certs.map(sec => {
+    const rows = sec.items.map(c => `
+      <div class="cert-row">
+        <div class="cert-code">${esc(c.code)}</div>
+        <div class="cert-name-wrap">
+          <div class="cert-name">${esc(c.name)}</div>
+          <div class="cert-issuer">${esc(c.issuer)}</div>
+        </div>
+        <div class="cert-year ${c.expired ? "expired" : ""}">${esc(c.year)}${c.expired ? " (expired)" : ""}</div>
+      </div>
+    `).join("");
+    return `
+      <div class="cert-group-label">${esc(sec.group)}</div>
+      <div class="about-table">${rows}</div>
+    `;
+  }).join("");
 
   return `
     <div class="about-layout">
@@ -973,11 +996,7 @@ function viewAbout() {
         <p style="font-size:0.82rem;color:var(--muted-2)">${esc(p.footerNote)}</p>
 
         <h2>Certifications</h2>
-        <div class="cert-group-label">Offensive security</div>
-        <div class="about-table">${offCerts}</div>
-
-        <div class="cert-group-label">Infrastructure</div>
-        <div class="about-table">${infraCerts}</div>
+        ${certSections}
       </div>
     </div>
   `;

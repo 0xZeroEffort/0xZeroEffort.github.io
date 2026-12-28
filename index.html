@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>0xZero — Writeups, Detection Rules, Threat Hunts, Commands</title>
+<title>0xZero — Writeups, Detection Rules, Threat Hunts, Commands, IR Cheat Sheet</title>
 <style>
   :root {
-    /* Dark grey-blue base */
     --bg: #0d1015;
     --bg-2: #12161c;
     --bg-3: #171c24;
@@ -85,15 +84,15 @@
     font-family: var(--mono); font-weight: 800; font-size: 0.72rem;
     color: var(--accent-2); letter-spacing: -0.04em;
   }
-  .top-nav { display: flex; gap: 0.15rem; margin-left: auto; font-size: 0.85rem; align-items: center; }
+  .top-nav { display: flex; gap: 0.1rem; margin-left: auto; font-size: 0.83rem; align-items: center; }
   .top-nav a {
-    color: var(--muted); padding: 0.45rem 0.78rem; position: relative;
+    color: var(--muted); padding: 0.45rem 0.65rem; position: relative;
     transition: color .15s; white-space: nowrap;
   }
   .top-nav a:hover { color: var(--text); text-decoration: none; }
   .top-nav a.active { color: var(--text); font-weight: 600; }
   .top-nav a.active::after {
-    content: ""; position: absolute; left: 0.78rem; right: 0.78rem; bottom: 1px;
+    content: ""; position: absolute; left: 0.65rem; right: 0.65rem; bottom: 1px;
     height: 2px; border-radius: 2px; background: var(--accent);
   }
   .menu-btn {
@@ -101,7 +100,6 @@
     border-radius: 6px; padding: 0.25rem 0.55rem; cursor: pointer; font-size: 0.95rem;
   }
 
-  /* ---------- Main container ---------- */
   .main-wrap {
     max-width: 1060px; margin: 0 auto; padding: 0 1.5rem 4rem;
   }
@@ -123,13 +121,9 @@
     font-weight: 600; font-size: 0.86rem; cursor: pointer;
     border: 1px solid transparent; transition: all .15s;
   }
-  .btn-primary {
-    background: var(--accent); color: #0d1015;
-  }
+  .btn-primary { background: var(--accent); color: #0d1015; }
   .btn-primary:hover { background: var(--accent-2); text-decoration: none; }
-  .btn-ghost {
-    background: transparent; color: var(--text); border-color: var(--border-2);
-  }
+  .btn-ghost { background: transparent; color: var(--text); border-color: var(--border-2); }
   .btn-ghost:hover { border-color: var(--accent-line); color: var(--accent-2); text-decoration: none; }
 
   .hero-stats { display: flex; flex-wrap: wrap; gap: 2.4rem; }
@@ -143,9 +137,7 @@
   }
 
   /* ---------- Writeups section ---------- */
-  .section-title {
-    font-size: 1.55rem; font-weight: 700; margin: 2.2rem 0 1.1rem;
-  }
+  .section-title { font-size: 1.55rem; font-weight: 700; margin: 2.2rem 0 1.1rem; }
 
   .featured-card {
     display: flex; gap: 1.1rem; align-items: flex-start;
@@ -164,11 +156,7 @@
     border: 1px solid var(--border-2);
     overflow: hidden;
   }
-  .fc-icon img { width: 100%; height: 100%; object-fit: cover; }
-  .fc-meta {
-    font-size: 0.74rem; color: var(--muted); margin-bottom: 0.2rem;
-    font-family: var(--mono);
-  }
+  .fc-meta { font-size: 0.74rem; color: var(--muted); margin-bottom: 0.2rem; font-family: var(--mono); }
   .fc-meta .sep { color: var(--muted-2); margin: 0 0.35rem; }
   .fc-meta .diff { color: var(--accent-2); }
   .featured-card h3 { margin: 0 0 0.35rem; font-size: 1.12rem; color: var(--text); }
@@ -191,27 +179,20 @@
     border: 1px solid var(--border);
     overflow: hidden;
   }
-  .wr-icon img { width: 100%; height: 100%; object-fit: cover; }
   .wr-main { flex: 1; min-width: 0; }
   .wr-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 0.15rem; }
   .wr-meta { font-size: 0.73rem; color: var(--muted-2); font-family: var(--mono); }
   .wr-meta .diff { color: var(--accent-2); }
   .wr-meta .sep { color: var(--muted-2); margin: 0 0.35rem; }
-  .wr-date {
-    font-size: 0.76rem; color: var(--muted-2); white-space: nowrap;
-    font-family: var(--mono);
-  }
+  .wr-date { font-size: 0.76rem; color: var(--muted-2); white-space: nowrap; font-family: var(--mono); }
   .wr-chev { color: var(--muted-2); font-size: 1rem; }
 
-  .all-link {
-    display: inline-block; margin-top: 1rem; font-size: 0.86rem;
-    color: var(--accent-2); font-weight: 600;
-  }
+  .all-link { display: inline-block; margin-top: 1rem; font-size: 0.86rem; color: var(--accent-2); font-weight: 600; }
 
   /* ---------- Article view ---------- */
   .article-top {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-    margin: 1.8rem 0 1rem;
+    margin: 1.8rem 0 0.6rem;
   }
   .crumbs { font-size: 0.82rem; color: var(--muted); font-family: var(--mono); }
   .crumbs a { color: var(--accent-2); }
@@ -221,35 +202,36 @@
   }
   .btn-copy:hover { color: var(--text); border-color: var(--border-2); }
 
-  .subtitle { color: var(--muted); font-size: 0.9rem; font-family: var(--mono); margin: 0 0 1rem; }
-  .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0 1.4rem; }
+  .article-meta-line {
+    font-size: 0.8rem; color: var(--muted-2); font-family: var(--mono);
+    margin-bottom: 1rem;
+  }
+  .article-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.6rem 0 1.2rem; }
   .tag {
-    display: inline-block; background: var(--pill); border-radius: 5px;
-    font-size: 0.68rem; letter-spacing: 0.03em; font-weight: 600;
-    padding: 0.18rem 0.55rem; color: var(--muted);
-    font-family: var(--mono);
+    display: inline-block; background: var(--pill); border-radius: 4px;
+    font-size: 0.7rem; font-weight: 600; padding: 0.18rem 0.55rem;
+    color: var(--muted); font-family: var(--mono);
   }
 
-  .link-card {
-    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  .fact-table {
     border: 1px solid var(--border); border-radius: 8px; background: var(--bg-2);
-    padding: 0.8rem 1rem; margin: 1.2rem 0 1.5rem; color: var(--text);
-    transition: border-color .15s;
+    max-width: 380px; margin: 1rem 0 1.8rem; overflow: hidden;
   }
-  .link-card:hover { text-decoration: none; border-color: var(--border-2); }
-  .link-card .lc-title { font-weight: 600; font-size: 0.9rem; }
-  .link-card .lc-url { color: var(--muted-2); font-size: 0.8rem; font-family: var(--mono); }
-  .link-card .chev { color: var(--muted-2); font-size: 1.1rem; }
-
-  .article-body { max-width: 760px; }
-  .article-body h2 { margin-top: 2rem; font-size: 1.3rem; }
-  .article-body h3 { font-size: 1.05rem; }
-
-  .callout {
-    border: 1px solid var(--border); border-left: 3px solid var(--accent);
-    background: var(--bg-2); border-radius: 6px; padding: 0.8rem 1rem; margin: 1.3rem 0;
+  .fact-row {
+    display: grid; grid-template-columns: 100px minmax(0, 1fr);
+    padding: 0.42rem 0.85rem; border-bottom: 1px solid var(--border);
+    font-size: 0.82rem;
   }
-  .callout strong { display: block; margin-bottom: 0.2rem; font-size: 0.86rem; color: var(--accent-2); }
+  .fact-row:last-child { border-bottom: 0; }
+  .fact-row .fk { color: var(--muted-2); font-weight: 600; }
+  .fact-row .fv { color: var(--text); font-weight: 600; font-family: var(--mono); font-size: 0.8rem; }
+
+  .article-body { max-width: 820px; }
+  .article-body h2 {
+    margin-top: 2.2rem; font-size: 1.3rem; padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .article-body h3 { margin-top: 1.6rem; font-size: 1.05rem; color: var(--text); }
 
   .code-wrap { position: relative; margin: 1rem 0 1.3rem; }
   pre {
@@ -265,24 +247,20 @@
   .copy-btn:hover { color: var(--accent-2); border-color: var(--accent-line); }
   pre > .copy-btn { position: absolute; top: 0.5rem; right: 0.5rem; }
 
-  figure { margin: 1.5rem 0; }
-  figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 7px; }
-  figcaption { text-align: center; font-size: 0.8rem; color: var(--muted-2); margin-top: 0.45rem; }
-
   .article-footer {
-    margin-top: 2.8rem; padding-top: 1rem; border-top: 1px solid var(--border);
+    margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border);
     display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.84rem;
     color: var(--muted-2);
   }
 
   /* ---------- Tables ---------- */
   .table-wrap { overflow-x: auto; margin: 1rem 0 1.4rem; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-  th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { color: var(--muted-2); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
   tr:hover td { background: var(--bg-2); }
 
-  /* ---------- Empty placeholders ---------- */
+  /* ---------- Placeholders ---------- */
   .placeholder-box {
     border: 1px dashed var(--border-2); border-radius: 9px;
     padding: 2rem 1.5rem; text-align: center; color: var(--muted-2);
@@ -311,9 +289,7 @@
   .profile-name { font-weight: 700; font-size: 1rem; margin-bottom: 1.1rem; }
 
   .timeline { text-align: left; margin: 0.6rem 0 1rem; position: relative; }
-  .tl-item {
-    position: relative; padding-left: 1.15rem; margin-bottom: 0.75rem;
-  }
+  .tl-item { position: relative; padding-left: 1.15rem; margin-bottom: 0.75rem; }
   .tl-item::before {
     content: ""; position: absolute; left: 1px; top: 6px;
     width: 6px; height: 6px; border-radius: 50%;
@@ -324,9 +300,7 @@
     width: 1px; background: var(--border);
   }
   .tl-item:last-child::after { display: none; }
-  .tl-item.active::before {
-    background: var(--accent); border-color: var(--accent);
-  }
+  .tl-item.active::before { background: var(--accent); border-color: var(--accent); }
   .tl-label {
     font-size: 0.6rem; letter-spacing: 0.08em; text-transform: uppercase;
     color: var(--muted-2); font-weight: 700;
@@ -392,7 +366,18 @@
   .cert-issuer { color: var(--muted-2); font-size: 0.78rem; }
   .cert-year { color: var(--muted-2); font-family: var(--mono); font-size: 0.76rem; text-align: right; white-space: nowrap; }
 
-  /* ---------- Responsive ---------- */
+  /* Cheat sheet specific */
+  .check-list { list-style: none; padding-left: 0; }
+  .check-list li {
+    padding: 0.4rem 0.75rem 0.4rem 2rem; position: relative;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--bg-2); margin-bottom: 0.45rem; font-size: 0.88rem;
+  }
+  .check-list li::before {
+    content: "☐"; position: absolute; left: 0.7rem; top: 0.38rem;
+    color: var(--accent-2); font-size: 1rem;
+  }
+
   @media (max-width: 900px) {
     .about-layout { grid-template-columns: minmax(0, 1fr); }
     .profile-card { position: static; max-width: 320px; margin: 0 auto; }
@@ -430,10 +415,9 @@
 <script>
 /* ============================================================
    0xZero — Writeups, Detection Rules, Threat Hunts, Commands,
-   Threat Intelligence, About
+   Threat Intelligence, IR Cheat Sheet, About
    ============================================================ */
 
-/* ---------- About profile data ---------- */
 const ABOUT_PROFILE = {
   name: "0xZero",
   currentRole: "Lead SOC Analyst",
@@ -494,14 +478,12 @@ const ABOUT_PROFILE = {
   footerNote: "Writing since 2026. Latest writeup: 28 Jun 2026."
 };
 
-/* ---------- Projects / empty sections ---------- */
 const PROJECTS = [];
 const DETECTIONS = [];
 const THREAT_HUNTS = [];
 const COMMANDS = [];
 const THREAT_INTEL = [];
 
-/* ---------- Writeups ---------- */
 const WRITEUPS = [
   {
     id: "s3credentialshunt",
@@ -511,82 +493,83 @@ const WRITEUPS = [
     difficulty: "Medium",
     author: "0xZero",
     summary: "Analyze AWS CloudTrail logs with jq to reconstruct attacker TTPs, identify privilege escalation, and detect persistence mechanisms within a compromised cloud environment.",
-    tags: ["Cloud Forensics", "AWS", "CloudTrail", "jq", "Persistence", "Privilege Escalation", "Defense Impairment", "Collection"],
+    tags: [
+      "cloud-forensics", "aws", "cloudtrail", "jq", "persistence",
+      "privilege-escalation", "defense-impairment", "collection"
+    ],
     link: { title: "CyberDefenders: S3CredentialsHunt Lab", url: "https://cyberdefenders.org/" },
     body: `
       <h2>Overview</h2>
-      <p><strong>Category:</strong> Cloud Forensics · <strong>Difficulty:</strong> Medium</p>
-      <p>This lab provides an AWS CloudTrail export from account <code>141573590337</code> spanning <code>2023-08-18 03:31:47Z</code> onward. The objective is to use <code>jq</code> and standard Linux command-line tooling to reconstruct the attacker's actions, map the MITRE ATT&amp;CK tactics (<em>Persistence</em>, <em>Privilege Escalation</em>, <em>Defense Impairment</em>, <em>Collection</em>), and understand how IAM/STS sessions interact in a multi-identity environment.</p>
+      <p>A prominent U.S.-based organization recently received an official notification from AWS alerting them to a potential security breach: one of their AWS access keys appears to have been compromised. Coincidentally, a subsequent internal security alert indicated that CloudTrail logging had been unexpectedly disabled. As a cybersecurity specialist, the task is to thoroughly investigate this series of events and reconstruct the timeline.</p>
 
-      <h2>Recon & Initial Triage</h2>
-      <p>Start by understanding the shape of the CloudTrail export and pulling the unique event names, source IPs, and identities. Using <code>jq</code> keeps the analysis reproducible and scriptable:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash"># Count total events
-jq -s 'length' cloudtrail.json
-
-# Top event names
-jq -r '.[].eventName' cloudtrail.json | sort | uniq -c | sort -rn
-
-# All unique source IPs
-jq -r '.[].sourceIPAddress' cloudtrail.json | sort | uniq -c | sort -rn
-
-# Map identities to STS access keys
-jq -r '.[] | [.userIdentity.type, .userIdentity.arn, .userIdentity.accessKeyId, .sourceIPAddress] | @tsv' cloudtrail.json | sort -u</code></pre>
+      <div class="fact-table">
+        <div class="fact-row"><div class="fk">Platform</div><div class="fv">CyberDefenders</div></div>
+        <div class="fact-row"><div class="fk">Category</div><div class="fv">Cloud Forensics</div></div>
+        <div class="fact-row"><div class="fk">Difficulty</div><div class="fv">Medium</div></div>
+        <div class="fact-row"><div class="fk">Tools</div><div class="fv">jq, Linux CLI</div></div>
+        <div class="fact-row"><div class="fk">Account</div><div class="fv">141573590337</div></div>
       </div>
-      <p>Immediately two external IPs stand out: <code>76.19.205.142</code> (performing initial trail/bucket setup as <code>arn:aws:iam::141573590337:root</code> via assumed-role sessions) and <code>71.230.47.96</code> (later <code>73.152.61.248</code>), which authenticates as multiple IAM users including <code>cloudops_ryan</code>, <code>business_analyst_peter</code>, <code>dev_alex</code>, <code>admin_john</code>, <code>cloud_admin_susan</code>, and others.</p>
 
-      <h2>Defense Impairment & Persistence</h2>
-      <p>At <code>03:31:47Z</code>, the <code>root</code> identity from <code>76.19.205.142</code> performs a rapid burst of CloudTrail management actions:</p>
+      <h2>Enumeration & Initial Triage</h2>
+      <p>The lab provides a CloudTrail export dumped into a flat text/timeline format. We start by profiling source IPs, event names, and user identities using <code>awk</code> / <code>jq</code> style pipelines.</p>
       <div class="code-wrap">
-        <pre><code class="language-bash">jq -r 'select(.eventName | IN("CreateBucket","CreateTrail","PutEventSelectors","PutInsightSelectors","StartLogging","PutBucketPublicAccessBlock","PutBucketPolicy")) | [.eventTime, .eventName, .userIdentity.arn, .sourceIPAddress, .requestParameters] | @tsv' cloudtrail.json</code></pre>
+        <pre><code class="language-bash"># Inspect source IP distribution
+awk -F'\\t' '{print $5}' cloudtrail_timeline_full.txt | sort | uniq -c | sort -rn
+
+# Inspect event names
+awk -F'\\t' '{print $3}' cloudtrail_timeline_full.txt | sort | uniq -c | sort -rn
+
+# Show first interaction from external IP
+grep '185.5.248.11' cloudtrail_timeline_full.txt | head -20</code></pre>
       </div>
+      <p>Looking at the timeline, the overwhelming majority of calls originate from internal/employee IP ranges (<code>71.230.47.96</code>, <code>73.152.61.248</code>), but the very first actions against the CloudTrail bucket and trail setup come from <code>76.19.205.142</code>, and the initial compromised key retrieval comes from the attacker IP <code>185.5.248.11</code> at <code>2023-08-18 03:48</code>.</p>
+
+      <h2>Timeline Reconstruction & Initial Access</h2>
+      <p>The attacker's first move was pulling a plaintext access key file that had been left inside an S3 bucket. Filtering for <code>GetObject</code> / <code>ListObjects</code> around <code>03:48</code> exposes the exact path:</p>
+      <div class="code-wrap">
+        <pre><code class="language-bash">grep '185.5.248.11' cloudtrail_timeline_full.txt | grep -i 'GetObject\\|accessKeys'</code></pre>
+      </div>
+      <p>The compromised key was stored at:</p>
+      <div class="code-wrap">
+        <pre><code class="language-plaintext">shared-docs-repository/technical-specs/devops_kate_accessKeys</code></pre>
+      </div>
+      <p>With <code>devops_kate</code>'s access key in hand, the attacker immediately began calling STS and IAM APIs from <code>185.5.248.11</code>. The attacker assumed a role named <code>sudo_devops</code> to escalate privileges, creating a session named <code>sudo_session</code>. The CloudTrail <code>userIdentity.type</code> at this stage is <code>AssumedRole</code>.</p>
+
+      <h2>Persistence & Privilege Escalation</h2>
+      <p>Once inside the elevated <code>sudo_devops</code> role, the attacker established persistence by creating a backdoor IAM user named <code>root_admin_adam</code>. The initial creation was performed via <code>CreateLoginProfile</code>, which allows the attacker to set a console password for the new user without needing existing credentials.</p>
+      <p>To ensure full administrative control, the attacker then added <code>root_admin_adam</code> to the <code>Administrators</code> group.</p>
+      <div class="code-wrap">
+        <pre><code class="language-bash"># Find user creation and group addition events
+grep -E 'CreateLoginProfile|AddUserToGroup|CreateUser' cloudtrail_timeline_full.txt | grep 'root_admin_adam'</code></pre>
+      </div>
+
+      <h2>Defense Impairment</h2>
+      <p>To cover their tracks and blind incident responders, the attacker disabled CloudTrail logging at <code>2023-08-18 04:16</code>:</p>
+      <div class="code-wrap">
+        <pre><code class="language-bash">grep -E 'StopLogging|DeleteTrail|PutEventSelectors|PutInsightSelectors' cloudtrail_timeline_full.txt</code></pre>
+      </div>
+      <p>The <code>StopLogging</code> event at <code>04:16</code> halted log delivery, while earlier manipulation of trail event/insight selectors and bucket policies weakened what would be recorded before the logging was ultimately turned off.</p>
+
+      <h2>Key Findings (Q&amp;A)</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Time (UTC)</th><th>Event</th><th>Target</th><th>Significance</th></tr></thead>
+          <thead>
+            <tr><th>#</th><th>Question</th><th>Answer</th></tr>
+          </thead>
           <tbody>
-            <tr><td>03:31:47Z</td><td><code>CreateBucket</code></td><td><code>aws-cloudtrail-logs-141573590337-76fe0cff</code></td><td>New log bucket created to receive trail data.</td></tr>
-            <tr><td>03:31:47Z</td><td><code>CreateTrail</code> + <code>StartLogging</code></td><td><code>cloudtrail</code></td><td>New trail configured and started under attacker control.</td></tr>
-            <tr><td>03:31:47Z</td><td><code>PutEventSelectors</code></td><td>—</td><td>Controls which management events are recorded; can be scoped to hide noisy/detection-relevant actions.</td></tr>
-            <tr><td>03:31:47Z</td><td><code>PutInsightSelectors</code></td><td>—</td><td>Modifies CloudTrail Insights; relevant to <em>Defense Impairment (T1562.008)</em>.</td></tr>
-            <tr><td>03:31:47Z</td><td><code>PutBucketPublicAccessBlock</code></td><td>Log bucket</td><td>Configured to prevent public exposure while maintaining attacker control of log flow.</td></tr>
+            <tr><td>Q1</td><td>Attacker's IP address</td><td><code>185.5.248.11</code></td></tr>
+            <tr><td>Q2</td><td>First interaction with the server</td><td><code>2023-08-18 03:48</code></td></tr>
+            <tr><td>Q3</td><td>File path to compromised access key</td><td><code>shared-docs-repository/technical-specs/devops_kate_accessKeys</code></td></tr>
+            <tr><td>Q4</td><td>User type that disabled CloudTrail</td><td><code>AssumedRole</code></td></tr>
+            <tr><td>Q5</td><td>Role leveraged for privilege escalation</td><td><code>sudo_devops</code></td></tr>
+            <tr><td>Q6</td><td>Session name initiated</td><td><code>sudo_session</code></td></tr>
+            <tr><td>Q7</td><td>User created for persistence</td><td><code>root_admin_adam</code></td></tr>
+            <tr><td>Q8</td><td>Initial event name used to access the created account</td><td><code>CreateLoginProfile</code></td></tr>
+            <tr><td>Q9</td><td>Group added to the new user</td><td><code>Administrators</code></td></tr>
+            <tr><td>Q10</td><td>Exact time CloudTrail logging was disabled</td><td><code>2023-08-18 04:16</code></td></tr>
           </tbody>
         </table>
       </div>
-      <p>This sequence is a classic <strong>Defense Impairment / Persistence</strong> chain: creating a trail and bucket under the attacker's control, then adjusting event/insight selectors so that subsequent activity may not be logged—or is logged to a bucket they own.</p>
-
-      <h2>Privilege Escalation & Collection</h2>
-      <p>From <code>03:33:52Z</code> onward, activity shifts to <code>71.230.47.96</code> and <code>73.152.61.248</code>, where an assumed-role root session (<code>ASIASB5TRRVASZIRD7IC</code>) repeatedly calls S3 console APIs—<code>ListObjects</code>, <code>HeadBucket</code>, <code>GetBucketAcl</code>, <code>GetBucketPolicyStatus</code>, <code>GetBucketPublicAccessBlock</code>—against both the new trail bucket and <code>shared-docs-repository</code> in <code>me-central-1</code>:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">jq -r 'select(.eventSource == "s3.amazonaws.com") | [.eventTime, .eventName, .userIdentity.arn, .sourceIPAddress, .requestParameters.bucketName] | @tsv' cloudtrail.json | head -40</code></pre>
-      </div>
-      <p>Meanwhile, a large set of named IAM users (<code>dev_alex</code>, <code>cloudops_ryan</code>, <code>admin_john</code>, etc.) make CLI calls from the same IP range—many returning <code>AccessDenied</code> / <code>Client.UnauthorizedOperation</code>. This indicates credential reuse or an automated sweep across compromised IAM user keys to enumerate permissions and identify privilege-escalation paths, then using an assumed-role/root session for <strong>Collection</strong> of S3 bucket metadata and objects.</p>
-
-      <h2>MITRE ATT&amp;CK Mapping</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Tactic</th><th>Observed Activity</th></tr></thead>
-          <tbody>
-            <tr><td>Persistence</td><td><code>CreateTrail</code>, <code>StartLogging</code>; trail maintained in attacker-created bucket.</td></tr>
-            <tr><td>Privilege Escalation</td><td>Assume-role / root session used from <code>71.230.47.96</code> &amp; <code>73.152.61.248</code>; enumeration of IAM user permissions.</td></tr>
-            <tr><td>Defense Impairment</td><td><code>PutEventSelectors</code>, <code>PutInsightSelectors</code>, bucket access-block modification.</td></tr>
-            <tr><td>Collection</td><td>S3 <code>ListObjects</code>, <code>GetBucketAcl</code>, <code>GetBucketPolicyStatus</code>, <code>HeadBucket</code> against trail and <code>shared-docs-repository</code> buckets.</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h2>Detection Opportunities</h2>
-      <div class="callout">
-        <strong>Blue Team notes</strong>
-        <p>Alert on <code>CreateTrail</code> / <code>PutEventSelectors</code> / <code>PutInsightSelectors</code> from non-CloudTrail service identities; monitor outbound S3 console user agents (<code>S3Console/0.4</code>) from unexpected external IPs; flag multi-user IAM CLI sweeps returning <code>AccessDenied</code>.</p>
-      </div>
-
-      <h2>Remediation</h2>
-      <ul>
-        <li>Enforce SCPs and IAM guardrails so only a dedicated CloudTrail service role can call <code>CreateTrail</code> / <code>PutEventSelectors</code> / <code>PutInsightSelectors</code>.</li>
-        <li>Enable CloudTrail log file integrity validation and ship logs to a separate, immutable, cross-account bucket.</li>
-        <li>Rotate all IAM user access keys observed from external IPs and enable MFA.</li>
-        <li>Use AWS Config / GuardDuty rules to alert on trail modification and S3 bucket policy changes.</li>
-      </ul>
     `
   },
   {
@@ -651,12 +634,6 @@ certipy-ad req -u 'zero$' -p '&lt;NEW_PASSWORD&gt;' -dc-ip 10.1.130.2 -target 'a
       <div class="code-wrap">
         <pre><code class="language-bash">certipy-ad auth -pfx 'anna_molly.pfx' -dc-ip 10.1.130.2
 python3 wmiexec2.py 'anomaly.hsm/anna_molly'@anomaly.hsm -hashes '&lt;NT_hash&gt;' -shell-type powershell</code></pre>
-      </div>
-
-      <h2>Detection Opportunities</h2>
-      <div class="callout">
-        <strong>Detection notes</strong>
-        <p>Jenkins Script Console execution, <code>router_config</code> abuse, and ADCS ESC1 template enrollment all generate telemetry. See the Detection Rules section for Sigma/KQL equivalents.</p>
       </div>
 
       <h2>Remediation</h2>
@@ -750,12 +727,6 @@ python3 wmiexec2.py 'anomaly.hsm/anna_molly'@anomaly.hsm -hashes '&lt;NT_hash&gt
         <pre><code class="language-bash">evil-winrm -i 240.0.0.1 -u &lt;USER&gt; -p '&lt;PASSWORD&gt;'</code></pre>
       </div>
 
-      <h2>Detection Opportunities</h2>
-      <div class="callout">
-        <strong>Detection notes</strong>
-        <p>NTLMv2 hash capture via writable shares, RPC password resets, and SeImpersonatePrivilege abuse all have clear detections. See the Detection Rules section.</p>
-      </div>
-
       <h2>Remediation</h2>
       <ul>
         <li>Disable anonymous and guest access to SMB shares.</li>
@@ -843,12 +814,6 @@ reg save hklm\\system C:\\Users\\h.grangon\\Desktop\\system</code></pre>
         <pre><code class="language-bash">evil-winrm -i dc01.buildingmagic.local -u a.flatch -H &lt;NT_hash&gt;</code></pre>
       </div>
 
-      <h2>Detection Opportunities</h2>
-      <div class="callout">
-        <strong>Detection notes</strong>
-        <p>Kerberoasting, malicious LNK files, and SeBackupPrivilege abuse are all covered in the Detection Rules section.</p>
-      </div>
-
       <h2>Remediation</h2>
       <ul>
         <li>Remove sensitive data from public or unsecured databases. Implement strict hashing (bcrypt/Argon2 with salts).</li>
@@ -866,11 +831,10 @@ function parseRoute() {
   const hash = location.hash.replace(/^#/, "");
   const [a, b] = hash.split("/");
   if (a === "writeup") { const item = WRITEUPS.find(w => w.id === b); if (item) return { view: "writeup", item }; }
-  if (["writeups", "detections", "hunts", "commands", "threat-intel", "about"].includes(a)) return { view: a };
+  if (["writeups", "detections", "hunts", "commands", "threat-intel", "ir-cheatsheet", "about"].includes(a)) return { view: a };
   return { view: "home" };
 }
 
-/* ---------- Top nav ---------- */
 function renderTopNav(route) {
   const links = [
     ["writeups", "Writeups"],
@@ -878,6 +842,7 @@ function renderTopNav(route) {
     ["hunts", "Threat Hunts"],
     ["commands", "Commands"],
     ["threat-intel", "Threat Intelligence"],
+    ["ir-cheatsheet", "IR Cheat Sheet"],
     ["about", "About"]
   ];
   $("#top-nav").innerHTML = links.map(([k, l]) =>
@@ -885,7 +850,6 @@ function renderTopNav(route) {
   ).join("");
 }
 
-/* ---------- Home view ---------- */
 function viewHome() {
   const featured = WRITEUPS[0];
   const rest = WRITEUPS.slice(1);
@@ -908,7 +872,7 @@ function viewHome() {
       <p class="hero-desc">Lead SOC Analyst focused on detection, threat hunting and incident response. This site publishes lab writeups, detection rules and hunts, a commands reference, and threat intelligence notes.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#writeups">Browse writeups →</a>
-        <a class="btn btn-ghost" href="#commands">Commands Reference</a>
+        <a class="btn btn-ghost" href="#ir-cheatsheet">IR Cheat Sheet</a>
       </div>
       <div class="hero-stats">
         <div class="stat"><span class="stat-num">${WRITEUPS.length}</span><span class="stat-label">Writeups</span></div>
@@ -937,7 +901,6 @@ function viewHome() {
   `;
 }
 
-/* ---------- List views ---------- */
 function viewWriteups() {
   const rows = WRITEUPS.map(w => `
     <a class="writeup-row" href="#writeup/${esc(w.id)}">
@@ -953,7 +916,7 @@ function viewWriteups() {
 
   return `
     <h1>Writeups</h1>
-    <p class="subtitle">Offensive security and cloud forensics write-ups: CTF machines, Active Directory labs, and cloud investigations.</p>
+    <p class="article-meta-line">Offensive security and cloud forensics write-ups: CTF machines, Active Directory labs, and cloud investigations.</p>
     <div class="writeup-list" style="margin-top:1.4rem">${rows || `<div class="placeholder-box"><strong>No writeups yet</strong>Add an entry to WRITEUPS to get started.</div>`}</div>
   `;
 }
@@ -961,7 +924,7 @@ function viewWriteups() {
 function viewDetections() {
   return `
     <h1>Detection Rules</h1>
-    <p class="subtitle">KQL, SentinelOne, and Sigma rules mapped to MITRE ATT&CK.</p>
+    <p class="article-meta-line">KQL, SentinelOne, and Sigma rules mapped to MITRE ATT&CK.</p>
     <div class="placeholder-box">
       <strong>Detection Rules coming soon</strong>
       KQL, SentinelOne, and Sigma detection content will be added here.
@@ -972,7 +935,7 @@ function viewDetections() {
 function viewHunts() {
   return `
     <h1>Threat Hunts</h1>
-    <p class="subtitle">Proactive hunting hypotheses and queries.</p>
+    <p class="article-meta-line">Proactive hunting hypotheses and queries.</p>
     <div class="placeholder-box">
       <strong>Threat Hunts coming soon</strong>
       KQL and SentinelOne hunting queries will be added here.
@@ -983,7 +946,7 @@ function viewHunts() {
 function viewCommands() {
   return `
     <h1>Commands Reference</h1>
-    <p class="subtitle">Commands from my writeups and notes.</p>
+    <p class="article-meta-line">Commands from my writeups and notes.</p>
     <div class="placeholder-box">
       <strong>Commands Reference coming soon</strong>
       A searchable command database will be added here.
@@ -994,7 +957,7 @@ function viewCommands() {
 function viewThreatIntel() {
   return `
     <h1>Threat Intelligence</h1>
-    <p class="subtitle">Live activity and intelligence notes.</p>
+    <p class="article-meta-line">Live activity and intelligence notes.</p>
     <div class="placeholder-box">
       <strong>Threat Intelligence coming soon</strong>
       Threat intel feeds and notes will be added here.
@@ -1002,7 +965,197 @@ function viewThreatIntel() {
   `;
 }
 
-/* ---------- About view ---------- */
+/* ---------- IR Cheat Sheet View ---------- */
+function viewIRCheatSheet() {
+  return `
+    <div class="article-top">
+      <div class="crumbs">Resources &nbsp;›&nbsp; IR Cheat Sheet</div>
+      <div class="page-actions"><button class="btn-copy" id="copy-link">Copy link</button></div>
+    </div>
+    <h1>Incident Response Cheat Sheet</h1>
+    <p class="article-meta-line">26 Dec 2026 · @Zero</p>
+
+    <div class="article-body">
+      <h2>First 30 minutes</h2>
+      <ol>
+        <li><strong>Validate:</strong> confirm the alert against raw logs. Record UTC time, source, user and host.</li>
+        <li><strong>Scope:</strong> find other users, hosts, IPs, hashes and domains. Find the earliest event.</li>
+        <li><strong>Preserve:</strong> export short-retention logs and capture memory before reboot, wipe or cleanup.</li>
+        <li><strong>Contain:</strong> isolate the host, revoke sessions, block indicators. Don’t power off unless isolation is impossible and damage is spreading.</li>
+        <li><strong>Escalate:</strong> assign severity, an incident lead and a scribe. Use out-of-band comms if email or Teams may be compromised.</li>
+      </ol>
+
+      <h2>Severity Matrix</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Severity</th><th>Trigger</th><th>Response</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Critical</strong></td><td>Ransomware, domain or tenant admin compromise, confirmed exfiltration</td><td>Immediate, all hands, client leadership and legal</td></tr>
+            <tr><td><strong>High</strong></td><td>Hands-on-keyboard activity, compromised privileged or finance account, web shell</td><td>Immediate, incident lead assigned</td></tr>
+            <tr><td><strong>Medium</strong></td><td>Single host or user compromise, contained</td><td>Same shift</td></tr>
+            <tr><td><strong>Low</strong></td><td>Blocked attempt, no execution or access</td><td>Queue, tune</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Core artifacts and logs</h2>
+      <h3>Windows event IDs</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Event IDs</th></tr></thead>
+          <tbody>
+            <tr><td>Logon (Security)</td><td>4624 success, 4625 fail, 4634/4647 logoff, 4648 explicit creds, 4672 admin privileges. Types: 2 console, 3 network, 4 batch, 5 service, 9 runas /netonly, 10 RDP</td></tr>
+            <tr><td>Accounts and groups</td><td>4720 created, 4722 enabled, 4723/4724 password change/reset, 4728/4732/4756 added to group, 4740 lockout</td></tr>
+            <tr><td>Kerberos and NTLM (DC)</td><td>4768 TGT, 4769 service ticket, 4771 pre-auth fail, 4776 NTLM validation</td></tr>
+            <tr><td>Execution and persistence</td><td>4688 process (command line needs GPO), 4697 and System 7045 service install, 4698/4702 task created/updated</td></tr>
+            <tr><td>Tampering</td><td>1102 Security log cleared, System 104 log cleared, 4719 audit policy changed</td></tr>
+            <tr><td>Shares</td><td>5140 share accessed, 5145 object checked</td></tr>
+            <tr><td>PowerShell</td><td>4103 module, 4104 script block</td></tr>
+            <tr><td>RDP</td><td>1149 (RemoteConnectionManager, authentication only), 21/24/25 (LocalSessionManager), 1024 (RDPClient, outbound)</td></tr>
+            <tr><td>Defender</td><td>1116 detected, 1117 action taken, 5001 real-time off, 5007 config changed</td></tr>
+            <tr><td>Sysmon</td><td>1 process, 3 network, 7 image load, 8 remote thread, 10 process access, 11 file, 12–14 registry, 15 stream, 17/18 pipes, 19–21 WMI, 22 DNS, 23/26 delete</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Windows forensic artifacts</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Question</th><th>Artifacts</th></tr></thead>
+          <tbody>
+            <tr><td>Did it run?</td><td>Prefetch (often off on servers), Amcache.hve, BAM, UserAssist, SRUM (SRUDB.dat). ShimCache shows presence, not proof of execution</td></tr>
+            <tr><td>File activity</td><td>$MFT, $UsnJrnl:$J, $LogFile, Recycle Bin, LNK files, Jump Lists, ShellBags</td></tr>
+            <tr><td>Origin</td><td>Zone.Identifier stream, browser history and downloads, Outlook OST/PST</td></tr>
+            <tr><td>Persistence</td><td>Run/RunOnce keys, Services, Scheduled Tasks, Startup folders, WMI subscriptions, IFEO, Winlogon</td></tr>
+            <tr><td>Volatile</td><td>RAM, processes, network connections, logged-on users, DNS cache</td></tr>
+            <tr><td>USB and user commands</td><td>USBSTOR, MountPoints2, setupapi.dev.log, PSReadLine ConsoleHost_history.txt</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Linux and macOS</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>OS</th><th>Logs</th><th>Artifacts</th></tr></thead>
+          <tbody>
+            <tr><td>Linux</td><td>auth.log or secure, syslog or messages, journalctl, audit.log, wtmp, btmp, lastlog, web logs</td><td>Shell histories, cron, systemd units and timers, authorized_keys, passwd, shadow, sudoers, ld.so.preload, /tmp, /dev/shm, /proc</td></tr>
+            <tr><td>macOS</td><td>Unified log, install.log, EDR telemetry</td><td>LaunchAgents, LaunchDaemons, login items, TCC.db, QuarantineEventsV2, zsh history</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Network and cloud</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Source</th><th>What to pull</th></tr></thead>
+          <tbody>
+            <tr><td>Network</td><td>Firewall, proxy, DNS, DHCP, VPN, NetFlow, IDS, WAF, PCAP</td></tr>
+            <tr><td>Entra ID</td><td>SigninLogs, AADNonInteractiveUserSignInLogs, service principal and managed identity sign-ins, AuditLogs, risk events</td></tr>
+            <tr><td>Microsoft 365</td><td>Unified Audit Log (OfficeActivity), message trace</td></tr>
+            <tr><td>Defender XDR</td><td>Device, Email, UrlClickEvents, IdentityLogonEvents and CloudAppEvents tables</td></tr>
+            <tr><td>Azure</td><td>AzureActivity, resource diagnostics, NSG or VNet flow logs, Key Vault logs</td></tr>
+            <tr><td>AWS</td><td>CloudTrail, GuardDuty, VPC Flow Logs, S3 data events (off by default)</td></tr>
+            <tr><td>GCP</td><td>Cloud Audit Logs (most Data Access logs off by default), VPC Flow Logs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>⚠️ <strong>Default retention is short:</strong> Entra sign-ins 30 days with P1/P2 (7 free), Unified Audit Log 180 days on Audit Standard, CloudTrail Event history 90 days. Export early.</p>
+
+      <h2>Identity and email cases</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Case</th><th>Look for</th><th>Contain and eradicate</th></tr></thead>
+          <tbody>
+            <tr><td>Phishing</td><td>Headers (SPF, DKIM, DMARC, Return-Path), EmailEvents, UrlClickEvents, attachment hash, proxy and DNS hits, child processes of Office or browser</td><td>Purge from all mailboxes, block sender, URL and hash, reset anyone who entered credentials</td></tr>
+            <tr><td>AiTM and token theft</td><td>Same session ID from new IP or ASN, non-interactive sign-ins, unfamiliar user agent, new MFA method</td><td>Revoke sessions, reset password, remove rogue MFA methods and devices. Access tokens can outlive revocation by about an hour without CAE</td></tr>
+            <tr><td>BEC</td><td>New-InboxRule, Set-InboxRule, UpdateInboxRules, forwarding on Set-Mailbox, MailItemsAccessed, Add-MailboxPermission, lookalike domains, changed bank details in threads</td><td>As above, remove rules and delegates, warn finance to call the bank and verify payees</td></tr>
+            <tr><td>Password spray and brute force</td><td>Many accounts from few sources, Entra errors 50126 and 50053, 4625, 4771, 4776, then any success</td><td>Block source, reset hit accounts, enforce MFA, block legacy auth</td></tr>
+            <tr><td>MFA fatigue</td><td>Repeated denied or timed-out prompts followed by approval</td><td>Revoke, reset, enable number matching or phishing-resistant MFA</td></tr>
+            <tr><td>OAuth consent and app abuse</td><td>Consent to application, service principal credential added, new app role grants, service principal sign-ins</td><td>Disable the app, revoke grants and secrets, restrict user consent</td></tr>
+            <tr><td>Cloud admin takeover</td><td>Role assignments, PIM activations, Conditional Access changes, new federation or domain, new accounts</td><td>Use break-glass account, remove roles and backdoors, rotate all admin and app secrets</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Endpoint and Active Directory cases</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Case</th><th>Look for</th><th>Contain and eradicate</th></tr></thead>
+          <tbody>
+            <tr><td>Malware, loader, infostealer</td><td>Process tree, hash, path, signer, persistence, C2 in DNS and proxy, browser credential store access</td><td>Isolate, collect sample and memory, remove or reimage. For stealers, reset all saved credentials and revoke sessions</td></tr>
+            <tr><td>Ransomware</td><td>Ransom note, new extension, mass file renames, vssadmin, wbadmin or bcdedit abuse, AV tampering, GPO or PsExec deployment, earlier exfiltration</td><td>Isolate at scale, protect and offline backups, keep encrypted samples and note, find entry point before restoring, check nomoreransom.org</td></tr>
+            <tr><td>Hands-on-keyboard and C2</td><td>Encoded PowerShell, LOLBins (certutil, mshta, rundll32, regsvr32, bitsadmin), beaconing, rogue RMM tools</td><td>Scope fully, then isolate all hosts and block C2 together</td></tr>
+            <tr><td>Credential dumping</td><td>LSASS access (Sysmon 10), comsvcs.dll MiniDump, reg save of SAM, SYSTEM, SECURITY, ntdsutil or shadow copy of NTDS.dit</td><td>Treat every credential on the host as exposed and reset</td></tr>
+            <tr><td>Kerberoasting and AS-REP roasting</td><td>4769 bursts with RC4 (0x17), 4768 with pre-auth type 0</td><td>Rotate service passwords, use gMSA and AES, require pre-auth</td></tr>
+            <tr><td>DCSync and domain compromise</td><td>4662 with replication GUIDs (1131f6aa, 1131f6ad) from a non-DC, 5136, Golden Ticket anomalies, AD CS 4886/4887</td><td>Reset privileged accounts, reset krbtgt twice (let replication and ticket lifetime pass between), revoke rogue certificates</td></tr>
+            <tr><td>Lateral movement</td><td>4624 type 3 or 10, 4648, 5140/5145, 7045 (PsExec), WmiPrvSE child processes (WMI), wsmprovhost (WinRM)</td><td>Disable abused accounts, block SMB, RDP and WinRM between workstations</td></tr>
+            <tr><td>USB-borne infection</td><td>USBSTOR, setupapi.dev.log, LNK files, execution from removable drive</td><td>Isolate, seize device, restrict USB</td></tr>
+            <tr><td>Cryptomining</td><td>High CPU or GPU, mining pool DNS and ports, XMRig-style configs, cron or tasks</td><td>Kill, remove persistence, close the entry point, check for other payloads</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Server, network and cloud cases</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Case</th><th>Look for</th><th>Contain and eradicate</th></tr></thead>
+          <tbody>
+            <tr><td>Web app attack and web shell</td><td>IIS, Apache or Nginx logs, odd POSTs, new script files in web root, w3wp, httpd or nginx spawning shells, WAF hits</td><td>Block at WAF, isolate, preserve web root, remove shells, patch, rotate app secrets and machine keys</td></tr>
+            <tr><td>Edge device or VPN exploit</td><td>Admin and VPN logs, unknown accounts, config changes, outbound traffic from the appliance, vendor IOC checker, CISA KEV entry</td><td>Restrict management access, collect diagnostics first, patch or rebuild, reset local and LDAP credentials, kill sessions</td></tr>
+            <tr><td>Exposed RDP or SSH</td><td>Brute force then success, new source country, new users or keys</td><td>Close exposure, reset, require VPN and MFA</td></tr>
+            <tr><td>Cloud key or workload compromise</td><td>CreateAccessKey, CreateUser, AttachUserPolicy, StopLogging, DeleteTrail, GetSecretValue, RunInstances in unused regions, metadata service abuse</td><td>Deactivate keys, revoke role sessions, snapshot then isolate instances, rotate secrets</td></tr>
+            <tr><td>Public storage exposure</td><td>PutBucketPolicy, ACL or anonymous access changes, object access logs, source IPs</td><td>Remove public access, work out what was read, treat as possible breach</td></tr>
+            <tr><td>DDoS</td><td>Traffic volume, NetFlow, WAF and CDN metrics, source and request patterns</td><td>Engage ISP or CDN, rate limit, geo-filter. Watch for a concurrent intrusion</td></tr>
+            <tr><td>Supply chain</td><td>SBOM and software inventory, vendor advisory IOCs, updater child processes, vendor account sign-ins</td><td>Block vendor access and affected versions, hunt back to first install, rotate shared credentials</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Data, insider and other cases</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Case</th><th>Look for</th><th>Contain and eradicate</th></tr></thead>
+          <tbody>
+            <tr><td>Data exfiltration</td><td>Upload volume in proxy or firewall, SRUM bytes sent, rclone, MEGA, WinSCP, archive creation, DNS tunnelling, FileDownloaded and sharing events, DLP</td><td>Block destination, revoke links and access, record exactly what data left</td></tr>
+            <tr><td>Insider threat</td><td>DLP, mass downloads, USB, printing, personal webmail or cloud, access outside role, activity after resignation</td><td>Involve HR and legal first, keep need-to-know, preserve with chain of custody, don’t tip off</td></tr>
+            <tr><td>Lost or stolen device</td><td>Last check-in, encryption status, sign-ins after loss</td><td>Remote lock or wipe, revoke sessions, reset credentials</td></tr>
+            <tr><td>Accidental disclosure</td><td>Message trace, sharing audit, recipient and open evidence</td><td>Recall or revoke, request deletion in writing, assess notification</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Evidence and closure</h2>
+      <p>Collect in order of volatility: memory, network and process state, disk, remote logs, backups.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Task</th><th>Tools</th></tr></thead>
+          <tbody>
+            <tr><td>Memory</td><td>WinPmem, Magnet RAM Capture, AVML or LiME (Linux); analyse with Volatility 3</td></tr>
+            <tr><td>Triage collection</td><td>KAPE, Velociraptor, UAC (Linux and macOS), Defender investigation package</td></tr>
+            <tr><td>Parsing and timeline</td><td>EZ Tools, Hayabusa, Chainsaw, Plaso, Timesketch</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Hash every item (SHA-256) and log who collected it, when and where it went.</p>
+
+      <h3>Before closing</h3>
+      <ul class="check-list">
+        <li>Root cause and initial access identified</li>
+        <li>Persistence removed and credentials rotated</li>
+        <li>Restored from known-good source and monitored for return</li>
+        <li>Notification assessed with legal: POPIA s22 (as soon as reasonably possible), GDPR (regulator within 72 hours where required), contracts and cyber insurer</li>
+        <li>UTC timeline, impact, IOCs and MITRE ATT&CK mapping recorded</li>
+        <li>Lessons learned turned into detections and SOP updates, with owners</li>
+      </ul>
+    </div>
+
+    <div class="article-footer">
+      <span>Last updated 26 Dec 2026</span>
+      <a href="#home">← Back</a>
+    </div>
+  `;
+}
+
 function viewAbout() {
   const p = ABOUT_PROFILE;
 
@@ -1087,7 +1240,6 @@ function viewAbout() {
   `;
 }
 
-/* ---------- Article view ---------- */
 function viewArticle(item) {
   const linkCard = item.link ? `
     <a class="link-card" href="${esc(item.link.url)}">
@@ -1104,8 +1256,8 @@ function viewArticle(item) {
       <div class="page-actions"><button class="btn-copy" id="copy-link">Copy link</button></div>
     </div>
     <h1>${esc(item.title)}</h1>
-    <p class="subtitle">${esc(item.difficulty)} · by ${esc(item.author)}</p>
-    <div class="tags">${(item.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <p class="article-meta-line">${esc(item.date)} · ${esc(item.platform)} · ${esc(item.difficulty)}</p>
+    <div class="article-tags">${(item.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
     ${linkCard}
     <div class="article-body">${item.body}</div>
     <div class="article-footer">
@@ -1115,7 +1267,6 @@ function viewArticle(item) {
   `;
 }
 
-/* ---------- Helpers ---------- */
 const $ = (sel) => document.querySelector(sel);
 function esc(str) {
   return String(str ?? "").replace(/[&<>"']/g, c => ({
@@ -1148,7 +1299,6 @@ function wireCopyLink() {
   });
 }
 
-/* ---------- Render ---------- */
 function render() {
   const route = parseRoute();
   renderTopNav(route);
@@ -1162,18 +1312,18 @@ function render() {
     case "hunts": html = viewHunts(); break;
     case "commands": html = viewCommands(); break;
     case "threat-intel": html = viewThreatIntel(); break;
+    case "ir-cheatsheet": html = viewIRCheatSheet(); break;
     case "about": html = viewAbout(); break;
     default: html = viewHome();
   }
   main.innerHTML = html;
 
-  if (route.view === "writeup") wireCopyLink();
+  if (route.view === "writeup" || route.view === "ir-cheatsheet") wireCopyLink();
   addCopyButtons(main);
   window.scrollTo({ top: 0 });
   $("#top-nav").classList.remove("open");
 }
 
-/* ---------- Events ---------- */
 $("#menu-btn").addEventListener("click", () => $("#top-nav").classList.toggle("open"));
 window.addEventListener("hashchange", render);
 

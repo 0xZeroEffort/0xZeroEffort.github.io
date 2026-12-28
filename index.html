@@ -189,6 +189,30 @@
 
   .all-link { display: inline-block; margin-top: 1rem; font-size: 0.86rem; color: var(--accent-2); font-weight: 600; }
 
+  /* ---------- Detection Rules list ---------- */
+  .det-list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.2rem; }
+  .det-row {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    border: 1px solid var(--border); border-radius: 9px;
+    background: var(--bg-2); padding: 1rem 1.15rem;
+    color: var(--text); transition: border-color .15s, background .15s;
+  }
+  .det-row:hover { text-decoration: none; border-color: var(--border-2); background: var(--bg-3); }
+  .det-row-main { flex: 1; min-width: 0; }
+  .det-row-meta {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--accent-2);
+    font-weight: 700; margin-bottom: 0.2rem;
+  }
+  .det-row-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 0.25rem; }
+  .det-row-desc { font-size: 0.84rem; color: var(--muted); margin: 0; }
+  .det-row-sev {
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
+    padding: 0.2rem 0.55rem; border-radius: 4px;
+    border: 1px solid var(--border-2); color: var(--muted);
+    white-space: nowrap;
+  }
+  .det-row-sev.high { color: var(--accent-2); border-color: var(--accent-line); background: var(--accent-soft); }
+
   /* ---------- Article view ---------- */
   .article-top {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem;
@@ -215,10 +239,10 @@
 
   .fact-table {
     border: 1px solid var(--border); border-radius: 8px; background: var(--bg-2);
-    max-width: 380px; margin: 1rem 0 1.8rem; overflow: hidden;
+    max-width: 420px; margin: 1rem 0 1.8rem; overflow: hidden;
   }
   .fact-row {
-    display: grid; grid-template-columns: 100px minmax(0, 1fr);
+    display: grid; grid-template-columns: 120px minmax(0, 1fr);
     padding: 0.42rem 0.85rem; border-bottom: 1px solid var(--border);
     font-size: 0.82rem;
   }
@@ -232,6 +256,41 @@
     border-bottom: 1px solid var(--border);
   }
   .article-body h3 { margin-top: 1.6rem; font-size: 1.05rem; color: var(--text); }
+
+  .scenario-box {
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg-2); padding: 1rem 1.15rem; margin: 1rem 0 1.6rem;
+    font-size: 0.92rem; color: var(--text);
+  }
+  .scenario-box .sb-label {
+    font-family: var(--mono); font-size: 0.72rem; color: var(--accent-2);
+    font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 0.35rem; display: block;
+  }
+
+  /* ---------- Attack / IR Timeline ---------- */
+  .timeline-wrap { margin: 1.2rem 0 1.8rem; position: relative; padding-left: 1.2rem; }
+  .timeline-wrap::before {
+    content: ""; position: absolute; left: 3px; top: 6px; bottom: 6px;
+    width: 1px; background: var(--border-2);
+  }
+  .tl-entry { position: relative; margin-bottom: 1rem; }
+  .tl-entry::before {
+    content: ""; position: absolute; left: -1.2rem; top: 6px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 2px var(--bg);
+  }
+  .tl-entry.cred::before { background: var(--accent-2); }
+  .tl-entry.persist::before { background: #e26b14; }
+  .tl-entry.impair::before { background: #e5534b; }
+  .tl-entry.context::before { background: var(--muted-2); }
+  .tl-time {
+    font-family: var(--mono); font-size: 0.74rem; color: var(--accent-2);
+    font-weight: 700; margin-bottom: 0.15rem;
+  }
+  .tl-title { font-weight: 700; font-size: 0.9rem; color: var(--text); margin-bottom: 0.15rem; }
+  .tl-desc { font-size: 0.84rem; color: var(--muted); margin: 0; }
+  .tl-meta { font-family: var(--mono); font-size: 0.72rem; color: var(--muted-2); margin-top: 0.2rem; }
 
   .code-wrap { position: relative; margin: 1rem 0 1.3rem; }
   pre {
@@ -366,7 +425,6 @@
   .cert-issuer { color: var(--muted-2); font-size: 0.78rem; }
   .cert-year { color: var(--muted-2); font-family: var(--mono); font-size: 0.76rem; text-align: right; white-space: nowrap; }
 
-  /* Cheat sheet specific */
   .check-list { list-style: none; padding-left: 0; }
   .check-list li {
     padding: 0.4rem 0.75rem 0.4rem 2rem; position: relative;
@@ -434,12 +492,12 @@ const ABOUT_PROFILE = {
     ["Home lab", "Used for writeups, detection testing and hands-on blue-team experiments."]
   ],
   workingOn: [
-    ["Next cert", "Not planned yet — focusing on cloud forensics and red teaming fundamentals."],
+    ["Next cert", "CPTS, CRTO, or GIAC Cloud Forensics Responder (GCFR)."],
     ["Content", "More lab writeups, detection rules and threat hunts."]
   ],
   trackRecord: [
     ["4", "Writeups"],
-    ["0", "Detection Rules"],
+    ["2", "Detection Rules"],
     ["0", "Threat Hunts"],
     ["0", "Commands"],
     ["3", "HackSmarter machines"]
@@ -479,11 +537,87 @@ const ABOUT_PROFILE = {
 };
 
 const PROJECTS = [];
-const DETECTIONS = [];
 const THREAT_HUNTS = [];
 const COMMANDS = [];
 const THREAT_INTEL = [];
 
+/* ---------- Detection Rules ---------- */
+const DETECTIONS = [
+  {
+    id: "det-azcopy-sas",
+    title: "AzCopy upload to external Azure Blob storage via SAS URL",
+    date: "2026-06-29",
+    platform: "Microsoft Sentinel (KQL)",
+    severity: "Medium",
+    summary: "Fires when azcopy.exe is started with a copy command whose source is a local path or UNC share and whose destination is an Azure Blob URL carrying a SAS signature. Downloads from blob storage and S-RM incident-response storage accounts are excluded.",
+    tags: ["Azure", "AzCopy", "KQL", "Exfiltration", "T1567.002", "SAS"],
+    body: `
+      <div class="scenario-box">
+        <span class="sb-label">Attack scenario</span>
+        After remote access through a help-desk lure, the actor downloads Microsoft's signed AzCopy and pushes a file share or drive to an attacker-owned blob container using a pre-issued SAS token. Because AzCopy and blob.core.windows.net are trusted Microsoft infrastructure, the transfer blends with normal traffic.
+      </div>
+
+      <div class="scenario-box">
+        <span class="sb-label">Detection logic</span>
+        Fires when azcopy.exe is started with a copy command whose source is a local path or UNC share and whose destination is an Azure Blob URL carrying a SAS signature. Downloads from blob storage and S-RM incident-response storage accounts are excluded.
+      </div>
+
+      <h2>KQL Query</h2>
+      <div class="code-wrap">
+        <pre><code class="language-kql">@[Insert_EDR_Source]
+| where event_name == "Process Creation"
+| where target_process.name =~ "azcopy.exe"
+| where target_process.cmd_line has "copy" and target_process.cmd_line contains ".blob.core.windows.net" and target_process.cmd_line contains "sig="
+| where not(target_process.cmd_line matches regex @"\\scopy\\s+""?https://")
+| where not(target_process.cmd_line matches regex @"https://stsrm[a-z0-9]+eus\\.blob\\.core\\.windows\\.net")</code></pre>
+      </div>
+
+      <h2>Rule Metadata</h2>
+      <div class="fact-table">
+        <div class="fact-row"><div class="fk">Platform</div><div class="fv">Microsoft Sentinel / EDR</div></div>
+        <div class="fact-row"><div class="fk">Language</div><div class="fv">KQL</div></div>
+        <div class="fact-row"><div class="fk">Rule type</div><div class="fv">Single event</div></div>
+        <div class="fact-row"><div class="fk">Severity</div><div class="fv">Medium</div></div>
+      </div>
+    `
+  },
+  {
+    id: "det-s1-pinned-cert-revsocks",
+    title: "PowerShell download cradle with pinned server certificate or revsocks",
+    date: "2026-06-29",
+    platform: "SentinelOne",
+    severity: "High",
+    summary: "The actor runs a one-liner that trusts only their own server's certificate, downloads setup.ps1 from a bare IP and executes it in memory to stand up a revsocks reverse SOCKS tunnel. Pinning lets the loader use HTTPS to an IP without a valid public certificate.",
+    tags: ["SentinelOne", "PowerShell", "RevSocks", "Certificate Pinning", "T1105", "T1059.001"],
+    body: `
+      <div class="scenario-box">
+        <span class="sb-label">Description</span>
+        The actor runs a one-liner that trusts only their own server's certificate, downloads setup.ps1 from a bare IP and executes it in memory to stand up a revsocks reverse SOCKS tunnel. Pinning lets the loader use HTTPS to an IP without a valid public certificate.
+      </div>
+
+      <div class="scenario-box">
+        <span class="sb-label">Detection logic</span>
+        Fires on a PowerShell script that overrides ServerCertificateValidationCallback to pin a certificate by hash and downloads content with WebClient, or any script setting REVSOCKS. Generic trust-all callbacks such as Datto RMM's module do not match.
+      </div>
+
+      <h2>SentinelOne Query (2.0)</h2>
+      <div class="code-wrap">
+        <pre><code class="language-text">event.type = "Command Script" AND ((cmdScript.content contains:anycase "ServerCertificateValidationCallback" AND (cmdScript.content contains:anycase "GetRawCertData" OR cmdScript.content contains:anycase "GetCertHash") AND (cmdScript.content contains:anycase "DownloadString" OR cmdScript.content contains:anycase "DownloadData" OR cmdScript.content contains:anycase "DownloadFile")) OR cmdScript.content contains:anycase "REVSOCKS")</code></pre>
+      </div>
+
+      <h2>Rule Metadata</h2>
+      <div class="fact-table">
+        <div class="fact-row"><div class="fk">Detection name</div><div class="fv">PowerShell download cradle with pinned server certificate or revsocks</div></div>
+        <div class="fact-row"><div class="fk">Platform</div><div class="fv">SentinelOne</div></div>
+        <div class="fact-row"><div class="fk">Severity</div><div class="fv">High</div></div>
+        <div class="fact-row"><div class="fk">Rule type</div><div class="fv">Single event</div></div>
+        <div class="fact-row"><div class="fk">Query language</div><div class="fv">2.0</div></div>
+      </div>
+    `
+  }
+];
+
+/* ---------- Writeups ---------- */
 const WRITEUPS = [
   {
     id: "s3credentialshunt",
@@ -495,7 +629,7 @@ const WRITEUPS = [
     summary: "Analyze AWS CloudTrail logs with jq to reconstruct attacker TTPs, identify privilege escalation, and detect persistence mechanisms within a compromised cloud environment.",
     tags: [
       "cloud-forensics", "aws", "cloudtrail", "jq", "persistence",
-      "privilege-escalation", "defense-impairment", "collection"
+      "privilege-escalation", "defense-impairment", "collection", "mitre-attack"
     ],
     link: { title: "CyberDefenders: S3CredentialsHunt Lab", url: "https://cyberdefenders.org/" },
     body: `
@@ -522,33 +656,138 @@ awk -F'\\t' '{print $3}' cloudtrail_timeline_full.txt | sort | uniq -c | sort -r
 # Show first interaction from external IP
 grep '185.5.248.11' cloudtrail_timeline_full.txt | head -20</code></pre>
       </div>
-      <p>Looking at the timeline, the overwhelming majority of calls originate from internal/employee IP ranges (<code>71.230.47.96</code>, <code>73.152.61.248</code>), but the very first actions against the CloudTrail bucket and trail setup come from <code>76.19.205.142</code>, and the initial compromised key retrieval comes from the attacker IP <code>185.5.248.11</code> at <code>2023-08-18 03:48</code>.</p>
+      <p>The overwhelming majority of calls originate from internal/employee IP ranges (<code>71.230.47.96</code>, <code>73.152.61.248</code>), but the attacker operates from <code>185.5.248.11</code>, starting with unauthenticated bucket listing at <code>03:48:10</code>.</p>
 
-      <h2>Timeline Reconstruction & Initial Access</h2>
-      <p>The attacker's first move was pulling a plaintext access key file that had been left inside an S3 bucket. Filtering for <code>GetObject</code> / <code>ListObjects</code> around <code>03:48</code> exposes the exact path:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">grep '185.5.248.11' cloudtrail_timeline_full.txt | grep -i 'GetObject\\|accessKeys'</code></pre>
-      </div>
-      <p>The compromised key was stored at:</p>
-      <div class="code-wrap">
-        <pre><code class="language-plaintext">shared-docs-repository/technical-specs/devops_kate_accessKeys</code></pre>
-      </div>
-      <p>With <code>devops_kate</code>'s access key in hand, the attacker immediately began calling STS and IAM APIs from <code>185.5.248.11</code>. The attacker assumed a role named <code>sudo_devops</code> to escalate privileges, creating a session named <code>sudo_session</code>. The CloudTrail <code>userIdentity.type</code> at this stage is <code>AssumedRole</code>.</p>
+      <h2>Attack Timeline (MITRE ATT&amp;CK)</h2>
+      <p>Correlating anonymous S3 requests, IAM enumeration, role assumption, and backdoor creation gives the following chronological sequence.</p>
 
-      <h2>Persistence & Privilege Escalation</h2>
-      <p>Once inside the elevated <code>sudo_devops</code> role, the attacker established persistence by creating a backdoor IAM user named <code>root_admin_adam</code>. The initial creation was performed via <code>CreateLoginProfile</code>, which allows the attacker to set a console password for the new user without needing existing credentials.</p>
-      <p>To ensure full administrative control, the attacker then added <code>root_admin_adam</code> to the <code>Administrators</code> group.</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash"># Find user creation and group addition events
-grep -E 'CreateLoginProfile|AddUserToGroup|CreateUser' cloudtrail_timeline_full.txt | grep 'root_admin_adam'</code></pre>
-      </div>
+      <div class="timeline-wrap">
+        <div class="tl-entry context">
+          <div class="tl-time">03:47:37 UTC</div>
+          <div class="tl-title">Root console reviews shared-docs-repository</div>
+          <p class="tl-desc">Root console session (<code>71.230.47.96</code>) calls <code>GetBucket*</code> and <code>ListObjects</code> in <code>me-central-1</code>. No bucket policy exists. This is legitimate context, not the attacker.</p>
+          <div class="tl-meta">T1619 · Not attributed</div>
+        </div>
 
-      <h2>Defense Impairment</h2>
-      <p>To cover their tracks and blind incident responders, the attacker disabled CloudTrail logging at <code>2023-08-18 04:16</code>:</p>
-      <div class="code-wrap">
-        <pre><code class="language-bash">grep -E 'StopLogging|DeleteTrail|PutEventSelectors|PutInsightSelectors' cloudtrail_timeline_full.txt</code></pre>
+        <div class="tl-entry">
+          <div class="tl-time">03:48:10 UTC</div>
+          <div class="tl-title">Anonymous bucket discovery</div>
+          <p class="tl-desc">First attacker event. Unsigned <code>curl</code> from <code>185.5.248.11</code> lists <code>shared-docs-repository</code>; the bucket is publicly listable.</p>
+          <div class="tl-meta">T1619 · Cloud Storage Object Discovery · Anonymous · Success</div>
+        </div>
+
+        <div class="tl-entry">
+          <div class="tl-time">03:50:45 – 03:51:31 UTC</div>
+          <div class="tl-title">Repeat anonymous listing via AWS CLI</div>
+          <p class="tl-desc">Attacker switches to AWS CLI without credentials and lists the bucket twice.</p>
+          <div class="tl-meta">T1619 · Anonymous · Success</div>
+        </div>
+
+        <div class="tl-entry">
+          <div class="tl-time">03:51:33 – 03:51:36 UTC</div>
+          <div class="tl-title">Bulk anonymous object download</div>
+          <p class="tl-desc">80 <code>GetObject</code> calls across contracts, financial, legal, HR policy and technical folders.</p>
+          <div class="tl-meta">T1530 · Data from Cloud Storage · Anonymous · Success</div>
+        </div>
+
+        <div class="tl-entry cred">
+          <div class="tl-time">03:51:37 UTC</div>
+          <div class="tl-title">IAM access key retrieved from public bucket</div>
+          <p class="tl-desc">Downloads <code>technical-specs/devops_kate_accessKeys</code> — a long-term IAM key stored in the public bucket. Pivot point of the intrusion.</p>
+          <div class="tl-meta">T1552.001 · Credentials In Files · Anonymous · Success</div>
+        </div>
+
+        <div class="tl-entry">
+          <div class="tl-time">03:51:37 UTC</div>
+          <div class="tl-title">Continued collection</div>
+          <p class="tl-desc">20 further <code>GetObject</code> calls download remaining <code>technical-specs</code> and <code>training-resources</code>.</p>
+          <div class="tl-meta">T1530 · Anonymous · Success</div>
+        </div>
+
+        <div class="tl-entry cred">
+          <div class="tl-time">03:55:41 UTC</div>
+          <div class="tl-title">Stolen key used for initial access</div>
+          <p class="tl-desc">Same IP <code>185.5.248.11</code> calls <code>GetCallerIdentity</code> as <code>devops_kate</code> four minutes after key download.</p>
+          <div class="tl-meta">T1078.004 · Valid Accounts: Cloud Accounts · Success</div>
+        </div>
+
+        <div class="tl-entry">
+          <div class="tl-time">03:56:46 – 04:05:23 UTC</div>
+          <div class="tl-title">IAM and policy enumeration</div>
+          <p class="tl-desc"><code>ListUsers</code>, <code>ListGroupsForUser</code>, and <code>ListGroups</code> fail, but <code>ListRoles</code>, <code>ListAttachedRolePolicies</code> and multiple <code>ListPolicies</code> bursts succeed. Attacker maps available roles and permissions.</p>
+          <div class="tl-meta">T1087.004 / T1069.003 · Discovery · Mixed results</div>
+        </div>
+
+        <div class="tl-entry">
+          <div class="tl-time">04:07:10 UTC</div>
+          <div class="tl-title">First AssumeRole attempt denied</div>
+          <p class="tl-desc">Initial role assumption from <code>devops_kate</code> fails.</p>
+          <div class="tl-meta">T1548.005 · Temporary Elevated Cloud Access · AccessDenied</div>
+        </div>
+
+        <div class="tl-entry cred">
+          <div class="tl-time">04:07:35 UTC</div>
+          <div class="tl-title">Privilege escalation via Sudo_DevOps</div>
+          <p class="tl-desc">25 seconds later, <code>devops_kate</code> successfully assumes the <code>Sudo_DevOps</code> role, creating session <code>sudo_session</code>.</p>
+          <div class="tl-meta">T1548.005 · Success · Role: Sudo_DevOps · Session: sudo_session</div>
+        </div>
+
+        <div class="tl-entry">
+          <div class="tl-time">04:09:56 – 04:11:41 UTC</div>
+          <div class="tl-title">Role-based discovery</div>
+          <p class="tl-desc">As <code>Sudo_DevOps/sudo_session</code>, <code>ListBuckets</code>, <code>ListUsers</code>, <code>ListGroups</code> and <code>ListAttachedGroupPolicies</code> succeed. Attacker checks the <code>Administrators</code> group before abusing it.</p>
+          <div class="tl-meta">T1580 / T1087.004 / T1069.003 · Success</div>
+        </div>
+
+        <div class="tl-entry persist">
+          <div class="tl-time">04:12:40 UTC</div>
+          <div class="tl-title">Backdoor IAM user created</div>
+          <p class="tl-desc">Creates IAM user <code>root_admin_adam</code>, named to blend in with the existing <code>root_admin_michael</code>.</p>
+          <div class="tl-meta">T1136.003 · Create Account: Cloud Account · Success</div>
+        </div>
+
+        <div class="tl-entry persist">
+          <div class="tl-time">04:13:16 UTC</div>
+          <div class="tl-title">Console login profile created</div>
+          <p class="tl-desc">Sets a console password for <code>root_admin_adam</code> via <code>CreateLoginProfile</code>.</p>
+          <div class="tl-meta">T1098.001 · Additional Cloud Credentials · Success</div>
+        </div>
+
+        <div class="tl-entry persist">
+          <div class="tl-time">04:13:50 UTC</div>
+          <div class="tl-title">Added to Administrators group</div>
+          <p class="tl-desc"><code>AddUserToGroup</code> adds <code>root_admin_adam</code> to <code>Administrators</code> — full admin backdoor.</p>
+          <div class="tl-meta">T1098.003 · Additional Cloud Roles · Success</div>
+        </div>
+
+        <div class="tl-entry persist">
+          <div class="tl-time">04:14:14 UTC</div>
+          <div class="tl-title">Programmatic access key created</div>
+          <p class="tl-desc">Creates an access key ending <code>CW6</code> for <code>root_admin_adam</code>. Not used within this log.</p>
+          <div class="tl-meta">T1098.001 · Additional Cloud Credentials · Success</div>
+        </div>
+
+        <div class="tl-entry">
+          <div class="tl-time">04:15:17 UTC</div>
+          <div class="tl-title">CloudTrail trail discovery</div>
+          <p class="tl-desc"><code>ListTrails</code> identifies the active <code>cloudtrail</code> trail to target.</p>
+          <div class="tl-meta">T1526 · Cloud Service Discovery · Success</div>
+        </div>
+
+        <div class="tl-entry impair">
+          <div class="tl-time">04:16:36 UTC</div>
+          <div class="tl-title">CloudTrail trail deleted</div>
+          <p class="tl-desc"><code>DeleteTrail</code> removes the <code>cloudtrail</code> trail. Delivery to S3 stops shortly after.</p>
+          <div class="tl-meta">T1685.002 · Disable or Modify Cloud Log · Success</div>
+        </div>
+
+        <div class="tl-entry">
+          <div class="tl-time">04:16:43 UTC</div>
+          <div class="tl-title">Verification and final event</div>
+          <p class="tl-desc"><code>ListTrails</code> confirms the trail is gone. Last attacker event in the log.</p>
+          <div class="tl-meta">T1526 · Cloud Service Discovery · Success</div>
+        </div>
       </div>
-      <p>The <code>StopLogging</code> event at <code>04:16</code> halted log delivery, while earlier manipulation of trail event/insight selectors and bucket policies weakened what would be recorded before the logging was ultimately turned off.</p>
 
       <h2>Key Findings (Q&amp;A)</h2>
       <div class="table-wrap">
@@ -561,12 +800,12 @@ grep -E 'CreateLoginProfile|AddUserToGroup|CreateUser' cloudtrail_timeline_full.
             <tr><td>Q2</td><td>First interaction with the server</td><td><code>2023-08-18 03:48</code></td></tr>
             <tr><td>Q3</td><td>File path to compromised access key</td><td><code>shared-docs-repository/technical-specs/devops_kate_accessKeys</code></td></tr>
             <tr><td>Q4</td><td>User type that disabled CloudTrail</td><td><code>AssumedRole</code></td></tr>
-            <tr><td>Q5</td><td>Role leveraged for privilege escalation</td><td><code>sudo_devops</code></td></tr>
+            <tr><td>Q5</td><td>Role leveraged for privilege escalation</td><td><code>Sudo_DevOps</code></td></tr>
             <tr><td>Q6</td><td>Session name initiated</td><td><code>sudo_session</code></td></tr>
             <tr><td>Q7</td><td>User created for persistence</td><td><code>root_admin_adam</code></td></tr>
             <tr><td>Q8</td><td>Initial event name used to access the created account</td><td><code>CreateLoginProfile</code></td></tr>
             <tr><td>Q9</td><td>Group added to the new user</td><td><code>Administrators</code></td></tr>
-            <tr><td>Q10</td><td>Exact time CloudTrail logging was disabled</td><td><code>2023-08-18 04:16</code></td></tr>
+            <tr><td>Q10</td><td>Exact time CloudTrail logging was disabled</td><td><code>04:16</code> (DeleteTrail at <code>04:16:36</code>)</td></tr>
           </tbody>
         </table>
       </div>
@@ -831,6 +1070,7 @@ function parseRoute() {
   const hash = location.hash.replace(/^#/, "");
   const [a, b] = hash.split("/");
   if (a === "writeup") { const item = WRITEUPS.find(w => w.id === b); if (item) return { view: "writeup", item }; }
+  if (a === "detection") { const item = DETECTIONS.find(d => d.id === b); if (item) return { view: "detection", item }; }
   if (["writeups", "detections", "hunts", "commands", "threat-intel", "ir-cheatsheet", "about"].includes(a)) return { view: a };
   return { view: "home" };
 }
@@ -846,7 +1086,7 @@ function renderTopNav(route) {
     ["about", "About"]
   ];
   $("#top-nav").innerHTML = links.map(([k, l]) =>
-    `<a href="#${k}" class="${route.view === k || (route.view === "writeup" && k === "writeups") ? "active" : ""}">${l}</a>`
+    `<a href="#${k}" class="${route.view === k || (route.view === "writeup" && k === "writeups") || (route.view === "detection" && k === "detections") ? "active" : ""}">${l}</a>`
   ).join("");
 }
 
@@ -922,13 +1162,21 @@ function viewWriteups() {
 }
 
 function viewDetections() {
+  const rows = DETECTIONS.map(d => `
+    <a class="det-row" href="#detection/${esc(d.id)}">
+      <div class="det-row-main">
+        <div class="det-row-meta">${esc(d.platform)} · ${esc(d.date)}</div>
+        <div class="det-row-title">${esc(d.title)}</div>
+        <p class="det-row-desc">${esc(d.summary)}</p>
+      </div>
+      <span class="det-row-sev ${d.severity === "High" ? "high" : ""}">${esc(d.severity)}</span>
+    </a>
+  `).join("");
+
   return `
     <h1>Detection Rules</h1>
     <p class="article-meta-line">KQL, SentinelOne, and Sigma rules mapped to MITRE ATT&CK.</p>
-    <div class="placeholder-box">
-      <strong>Detection Rules coming soon</strong>
-      KQL, SentinelOne, and Sigma detection content will be added here.
-    </div>
+    <div class="det-list">${rows || `<div class="placeholder-box"><strong>No detection rules yet</strong>Add an entry to DETECTIONS to get started.</div>`}</div>
   `;
 }
 
@@ -965,7 +1213,6 @@ function viewThreatIntel() {
   `;
 }
 
-/* ---------- IR Cheat Sheet View ---------- */
 function viewIRCheatSheet() {
   return `
     <div class="article-top">
@@ -1216,7 +1463,6 @@ function viewAbout() {
         ${timeline}
         <div class="profile-links">
           <a href="https://www.linkedin.com/in/damianpolomski" title="LinkedIn">in</a>
-          <a href="#contact" title="Email">✉</a>
         </div>
       </div>
 
@@ -1267,6 +1513,23 @@ function viewArticle(item) {
   `;
 }
 
+function viewDetectionArticle(item) {
+  return `
+    <div class="article-top">
+      <div class="crumbs"><a href="#detections">Detection Rules</a> &nbsp;›&nbsp; ${esc(item.platform)} / ${esc(item.date)}</div>
+      <div class="page-actions"><button class="btn-copy" id="copy-link">Copy link</button></div>
+    </div>
+    <h1>${esc(item.title)}</h1>
+    <p class="article-meta-line">${esc(item.date)} · ${esc(item.platform)} · Severity: ${esc(item.severity)}</p>
+    <div class="article-tags">${(item.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <div class="article-body">${item.body}</div>
+    <div class="article-footer">
+      <span>Last updated ${esc(item.date)}</span>
+      <a href="#detections">← Back to Detection Rules</a>
+    </div>
+  `;
+}
+
 const $ = (sel) => document.querySelector(sel);
 function esc(str) {
   return String(str ?? "").replace(/[&<>"']/g, c => ({
@@ -1307,6 +1570,7 @@ function render() {
   let html;
   switch (route.view) {
     case "writeup": html = viewArticle(route.item); break;
+    case "detection": html = viewDetectionArticle(route.item); break;
     case "writeups": html = viewWriteups(); break;
     case "detections": html = viewDetections(); break;
     case "hunts": html = viewHunts(); break;
@@ -1318,7 +1582,7 @@ function render() {
   }
   main.innerHTML = html;
 
-  if (route.view === "writeup" || route.view === "ir-cheatsheet") wireCopyLink();
+  if (["writeup", "detection", "ir-cheatsheet"].includes(route.view)) wireCopyLink();
   addCopyButtons(main);
   window.scrollTo({ top: 0 });
   $("#top-nav").classList.remove("open");
